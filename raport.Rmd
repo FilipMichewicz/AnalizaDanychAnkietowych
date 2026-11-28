@@ -1,0 +1,597 @@
+---
+title: "Sprawozdanie"
+author: "Kacper Haczkiewicz, Filip Michewicz"
+date: "`r Sys.Date()`"
+classoption: a4paper, 12pt
+geometry: top=2.5cm, bottom=2.5cm, left=2cm, right=2cm
+output: 
+  pdf_document:
+    toc: true
+    fig_caption: yes
+    fig_width: 5
+    fig_height: 4
+    number_sections: true
+    includes:
+        in_header: "preamble.tex"
+lof: true
+lot: true
+---
+
+```{r setup, include=FALSE}
+# WCZYTANIE BIBLIOTEK
+library(binom)
+library(ggplot2)
+library(ggmosaic2)
+library(grid)
+library(dplyr)
+library(tidyr)
+library(knitr)
+library(kableExtra)
+
+knitr::opts_chunk$set(fig.align='center', 
+                      fig.pos='H', 
+                      #dev='png', 
+                      dpi=1200, 
+                      fig.width = 6, 
+                      fig.height = 3.5,
+                      echo=FALSE)
+
+# ZMNIEJSZENIE FONTÓW GLOBALNIE
+theme_set(
+  theme_minimal() +
+    theme(
+      axis.text  = element_text(size = 7),
+      axis.title = element_text(size = 8),
+      legend.text  = element_text(size = 7),
+      legend.title = element_text(size = 8)
+    )
+)
+```
+
+\newpage
+
+```{r przygotowanie_danych}
+cancer <- read.table("../Dane/breast-cancer.data", sep=",", na.strings="?")
+colnames(cancer) <- c("class",
+                  "age",
+                  "menopause",
+                  "tumor_size",
+                  "inv_nodes",
+                  "node_caps",
+                  "deg_malig",
+                  "breast",
+                  "breast_quad",
+                  "irradiat")
+
+cancer$class <- factor(cancer$class, ordered=FALSE)
+cancer$age <- ordered(cancer$age, levels=c("20-29",
+                                   "30-39",
+                                   "40-49",
+                                   "50-59",
+                                   "60-69",
+                                   "70-79"))
+cancer$menopause <- factor(cancer$menopause, ordered=FALSE)
+cancer$tumor_size <- ordered(cancer$tumor_size, levels=c("0-4",
+                                                 "5-9",
+                                                 "10-14",
+                                                 "15-19",
+                                                 "20-24",
+                                                 "25-29",
+                                                 "30-34",
+                                                 "35-39",
+                                                 "40-44",
+                                                 "45-49",
+                                                 "50-54",
+                                                 "55-59"))
+cancer$inv_nodes <- ordered(cancer$inv_nodes, levels=c("0-2",
+                                               "3-5",
+                                               "6-8",
+                                               "9-11",
+                                               "12-14",
+                                               "15-17",
+                                               "24-26"))
+cancer$node_caps <- factor(cancer$node_caps, ordered=FALSE)
+cancer$deg_malig <- ordered(cancer$deg_malig, levels=c(1, 2, 3))
+cancer$breast <- factor(cancer$breast, ordered=FALSE)
+cancer$breast_quad <- factor(cancer$breast_quad, ordered=FALSE)
+cancer$irradiat <- factor(cancer$irradiat, ordered=FALSE)
+
+na.patients <- apply(cancer, 1, FUN = function(x) sum(is.na(x))>0)
+```
+
+# Dane *breast-cancer*
+
+W raporcie wykorzystywane są dane *breast-cancer*, które dotyczą pacjentek z rakiem piersi.
+
+Analizowany zbiór danych *breast-cancer* pochodzi z repozytorium UCI Machine Learning Repository\footnote{\url{https://archive.ics.uci.edu/dataset/14/breast+cancer}}. Dane kliniczne zostały zebrane przez lekarzy Matjaza Zwittera oraz Milana Soklica w Instytucie Onkologii Uniwersyteckiego Centrum Medycznego w Lublanie, Jugosławia (ang. *University Medical Centre, Institute of Oncology, Ljubljana, Yugoslavia*), którym należą się podziękowania za udostępnienie materiału badawczego. Zbiór został przekazany do publicznego repozytorium przez Ming Tana i Jeffa Schlimmera 11 lipca 1988 roku.
+
+Zbiór danych *breast-cancer* zawiera **`r nrow(cancer)`** wierszy oraz **`r ncol(cancer)`** cech. Liczba brakujących cech wynosi **`r sum(is.na(cancer))`** i przypada ona na **`r sum(na.patients)`** pacjentek. Jako iż ta liczba stanowi mniej niż **5%** wszystkich danych\newline(ok. **`r round(sum(na.patients)/nrow(cancer)*100, 2)`%**), usuwamy o nich informacje.
+
+Znaczenie poszczególnych cech oraz ich typ przedstawiono w \hyperref[tab:opis_danych]{Tabeli \ref*{tab:opis_danych}.} Dodatkowo, w \hyperref[tab:licznosci]{Tabeli \ref*{tab:licznosci}.} znajduje się rozkład liczności poziomów poszczególnych zmiennych.
+
+```{r opis_danych_chunk}
+cancer <- na.omit(cancer)
+
+type <- sapply(cancer, function(x) paste(class(x), collapse=" "))
+is_binary <- numeric(ncol(cancer))
+for(i in 1:ncol(cancer)) is_binary[i] <- length(summary(cancer[i]))==2
+type <- ifelse(is_binary==1, "binary", type)
+
+cancer_table <- data.frame(
+  Zmienna = colnames(cancer),
+  Typ = type,
+  Opis = c("Nawrót choroby",
+           "Wiek w 10-letnich przedziałach",
+           "Menopauza (przed 40 rokiem życia, po, nie wystąpiła)",
+           "Rozmiar guza",
+           "Liczba zainfekowanych węzłów chłonnych",
+           "Przekroczenie torebki węzła chłonnego przez naciek nowotworowy",
+           "Stopień złośliwości nowotworu",
+           "Pierś objęta nowotworem",
+           "Kwadrant guza w piersi",
+           "Zastosowanie radioterapii")
+  )
+
+kable(cancer_table,
+      col.names = c("Zmienna", "Typ", "Opis"),
+      booktabs = TRUE,
+      caption = "\\label{tab:opis_danych}Opis zmiennych w zbiorze danych breast-cancer")
+
+# %>% kable_styling(latex_options = "hold_position")
+```
+
+**UWAGA**: W opisie danych zamieszczono dodatkowe poziomy dla pewnych zmiennych, które jednak nie występują w zbiorze. Są to:
+
+- *age*: 10-19, 80-89, 90-99,
+- *tumor-size*: 5-9, 55-59,
+- *inv-nodes*: 18-20, 21-23, 27-29, 30-32, 33-35, 36-39.
+
+\newpage
+
+\begingroup
+\renewcommand{\arraystretch}{0.95}
+
+```{r licznosc_chunk}
+tabela <- lapply(names(cancer), function(col) {
+  cancer %>%
+    count(Poziom = .data[[col]], name = "Licznosc") %>%
+    mutate(Zmienna = col, Poziom = as.character(Poziom)) %>%
+    select(Zmienna, Poziom, Licznosc)
+}) %>%
+  bind_rows()
+
+tabela %>%
+  kable(
+    col.names = c("Zmienna", "Poziom", "Liczność"),
+    booktabs = TRUE,
+    caption = "\\label{tab:licznosci}Rozkład liczności poziomów zmiennych"
+  ) %>%
+  collapse_rows(columns = 1, valign = "middle", latex_hline = "major")
+```
+
+\endgroup
+
+\newpage
+
+# Lista 2
+
+\newpage
+
+# Lista 3
+
+\newpage
+
+# Lista 4
+
+\newpage
+
+# Lista 5
+
+Lista piąta dotyczy paradoksu Simpsona oraz modeli log-liniowych.
+
+## Zadanie 1
+
+Zadanie polega na sprawdzeniu występowania paradoksu Simpsona między wybranymi trzema zmiennymi binarnymi.
+
+Paradoks Simpsona polega na zmianie "kierunku" związku między dwoma zmiennymi, przy uwzględnieniu trzeciej. Zjawisko takie jest paradoksalne, ponieważ te same dane mogą prowadzić do całkowicie odmiennych wniosków, w zależności od tego, czy uwzględni się trzecią zmienną, czy też nie. Formalnie, paradoks Simpsona polega na tym, że dla trzech zdarzeń $A$, $B$ i $C$ oraz ich zdarzeń przeciwnych $A'$, $B'$ i $C'$ zachodzi
+
+$$
+\mathbb{P}\left(A\;\middle|\;B\right) < \mathbb{P}\left(A\;\middle|\;B'\right),
+$$
+
+gdy jednocześnie
+
+$$
+\mathbb{P}\left(A\;\middle|\;B \cap C\right) > \mathbb{P}\left(A\;\middle|\;B' \cap C\right) \quad \text{oraz} \quad \mathbb{P}\left(A\;\middle|\;B \cap C'\right) > \mathbb{P}\left(A\;\middle|\;B' \cap C'\right).
+$$
+
+Występowanie paradoksu Simpsona zbadamy między zmiennymi *class* , *node_caps* oraz *irradiat*.
+
+```{r simpson}
+tab <- xtabs(~ class + node_caps + irradiat, data = cancer)
+
+tab_ogolna <- margin.table(tab, margin = c(1, 2))
+prawd_ogolne <- prop.table(tab_ogolna, margin = 2)
+prawd_podzial <- prop.table(tab, margin = c(2, 3))
+```
+
+```{r simpson_ogolnie_chunk}
+df <- data.frame(
+  class = rownames(prawd_ogolne),
+  no = prawd_ogolne[, "no"],
+  yes = prawd_ogolne[, "yes"]
+)
+
+kable(df,
+      col.names = c("class", "no", "yes"),
+      row.names = FALSE,
+      booktabs = TRUE,
+      escape = FALSE,
+      caption = "\\label{tab:simpson_ogolnie}Rozkład zmiennej \\textit{class} względem \\textit{node\\_caps}") %>%
+  add_header_above(c(" " = 1,
+                     "node_caps" = 2),
+                   italic = TRUE) %>%
+  sub("class &", "\\\\textit{class} &", .)
+```
+
+W \hyperref[tab:simpson_ogolnie]{Tabeli \ref*{tab:simpson_ogolnie}.} możemy zauważyć, że warunkowe prawdopodobieństwo nawrotu choroby jest większe w przypadku przekroczenia torebki węzła chłonnego przez naciek nowotworowy niż przy jego braku. W przypadku braku nawrotu choroby relacja ta ma przeciwny kierunek.
+
+```{r simpson_podzial_chunk}
+df <- data.frame(
+  class = rownames(prawd_podzial[, , "yes"]),
+  no_no   = prawd_podzial[, "no", "no"],
+  no_yes  = prawd_podzial[, "yes", "no"],
+  yes_no  = prawd_podzial[, "no", "yes"],
+  yes_yes = prawd_podzial[, "yes", "yes"]
+)
+
+kable(df,
+      col.names = c("class", "no", "yes", "no", "yes"),
+      row.names = FALSE,
+      booktabs = TRUE,
+      escape = FALSE,
+      caption = "\\label{tab:simpson_podzial}Rozkłady warunkowe zmiennej \\textit{class} względem \\textit{node\\_caps} w podgrupach zmiennej \\textit{irradiat}") %>%
+  add_header_above(c(" " = 1, 
+                     "node_caps (irradiat = no)" = 2, 
+                     "node_caps (irradiat = yes)" = 2),
+                   italic = TRUE) %>%
+  sub("class &", "\\\\textit{class} &", .)
+```
+
+\hyperref[tab:simpson_podzial]{Tabela \ref*{tab:simpson_podzial}.} wskazuje na to, że między trójką wybranych zmiennych nie zachodzi paradoks Simpsona. Po uwzględnieniu informacji o radioterapii prawdopodobieństwa warunkowe nie zmieniły relacji między sobą.
+
+Dodatkowo zbadano niezależność między zmiennymi *class* i *node_caps*, zarówno z dodatkową zmienną *irradiat*, jak i bez. Jako poziom istotności przyjęto $\alpha=0,05$.
+
+```{r niezaleznosc_warunkowa_chunk}
+rows <- c("Cała próba", "\\textit{iradiat}=no", "\\textit{iradiat}=yes")
+p_value <- c(chisq.test(tab_ogolna,correct=FALSE)$p.value,
+             chisq.test(tab[,,"no"],correct=FALSE)$p.value,
+             chisq.test(tab[,,"yes"],correct=FALSE)$p.value)
+H0 <- ifelse(p_value < 0.05, "Odrzucono", "Nie ma podstaw do odrzucenia")
+
+table <- data.frame(rows, p_value, H0)
+
+kable(table,
+      col.names = c("Warstwa", "\\textit{p}-value", "Hipoteza zerowa"),
+      booktabs = TRUE,
+      caption = "\\label{tab:niezaleznosc_warunkowa}Wyniki weryfikacji hipotez dla modelu log-liniowego [1 2 3]")
+```
+
+\hyperref[tab:niezaleznosc_warunkowa]{Tabela \ref*{tab:niezaleznosc_warunkowa}.} obrazuje występowanie zależności między statusem nawrotu choroby a przekroczeniem torebki węzła chłonnego. Wyjątek stanowi przypadek, w którym pacjentki zostały poddane radioterapii. Może to wynikać z faktu, że leczenie łagodzi ten konkretny symptom, lub z mniejszej liczebności tej grupy w porównaniu z grupą kobiet, które nie zostały poddane radioterapii (wynosi ona `r paste0(nrow(cancer[cancer$irradiat=="yes",]), "/", nrow(cancer), " = ", round(nrow(cancer[cancer$irradiat=="yes",])/nrow(cancer)*100, 2), "% danych")`).
+
+## Zadanie 2
+
+W zadaniu przedstawiono interpretację wskazanych modeli log-liniowych dla analizowanej trójki zmiennych.
+
+Zbiór $\left\{Y_i:i \in \mathcal{I}=\{1,2,\dots,I\}-\text{skończony zbiór indeksów}\right\}$ podlega modelowi log-liniowemu, jeżeli $\ell \in \mathcal{M}$, gdzie $\mathcal{M}$ jest pewną podprzestrzenią przestrzeni $\mathbb{R}^I$, tzn. $\ell \in \mathcal{M} \Leftrightarrow \ell = \mathbb{X}\beta$, gdzie $\mathbb{X}$ jest znaną macierzą wymiaru $I \times p$, $rank\left(\mathbb{X}\right)=p<I$, a $\beta$ jest $p$-wymiarowym wektorem nieznanych parametrów modelu.
+
+Załóżmy, że badamy próbę $n$ obserwacji (pacjentek), ankieta zawiera $d$ pytań, z czego $j$-te zmienna kategoryczna przyjmuje $L_j$ poziomów, $j=1,\dots,d$ (te liczby są znane). Niech $p_\mathbf{i}$ oznacza prawdopodobieństwo (nieznane), że losowo wybrana obserwacja należy do $\mathbf{i}$-tej komórki tabeli kontyngencji $\mathbf{i}=\left(i_1,\dots,i_d\right), \ i_j \in L_j$. Wszystkich możliwych konfiguracji jest $L_1L_2 \dots L_d$. 
+
+Nietrudno zauważyć, że liczności $y_\mathbf{i}$ są realizacjami współrzędnych $Y_\mathbf{i}$ wektora losowego z rozkładu wielomianowego $\mathcal{M}_I\left(n,\mathbf{p}\right)$, gdzie $\mathbf{p}=\left\{p_\mathbf{i}: \mathbf{i} \in \mathcal{I}\right\}$, $\sum_{\mathbf{i} \in \mathcal{I}} p_\mathbf{i}=1$, $\mathcal{I}=\bigotimes_{j=1}^{d} \{1, \dots, L_j\}$, $I=\prod_{j=1}^d L_j$, $n=\sum_{\mathbf{i} \in \mathcal{I}}Y_\mathbf{i}$.
+
+W przypadku takich danych modele log-liniowe zapisuje się w tzw. parametryzacji ANOVA:
+
+$$
+\mathbb{E}\left(\ln\left(Y_\mathbf{i}\right)\right)=\ell_\mathbf{i}=\ell_{i_1i_2 \dots i_d} = \lambda + \sum_{j=1}^d\lambda_{i_j}^{(j)} + \sum_{1 \leq j < k \leq d}\lambda_{i_j i_k}^{(jk)} + \dots +  \lambda_{i_1 i_2 \dots i_d}^{(12 \dots d)},
+$$
+
+gdzie $\lambda_{i_j}^{(j)}$, $j \in \{1,2, \dots d\}$ nazywamy efektami głównymi, $\lambda_{i_j i_k}^{(jk)}$, $1 \leq j < k \leq d$ nazywamy interakcjami dwuczynnikowymi lub interakcjami pierwszego rzędu, itd. Model ten jest identyfikowalny, jeżeli parametry tego modelu spełniają następujące warunki:
+
+\begin{flalign*}
+& \lambda_+^{(j)} := \sum_{i_j=1}^{L_j} \lambda_{i_j}^{(j)} = 0, && j=1, \dots, d, & \\
+& \lambda_{+i_k}^{(jk)} := \sum_{i_j=1}^{L_j} \lambda_{i_j i_k}^{(jk)} = 0, && j=1, \dots, d, \ k=1, \dots, d, \ j<k, & \\
+& \lambda_{i_j+}^{(jk)} := \sum_{i_k=1}^{L_k} \lambda_{i_j i_k}^{(jk)} = 0, && j=1, \dots, d, \ k=1, \dots, d, \ j<k, & \\
+& \vdots && & \\
+& \lambda_{i_1 \dots + \dots i_d}^{(12 \dots d)} := \sum_{i_j=1}^{L_j} \lambda_{i_1 \dots i_d}^{(12 \dots d)} = 0, && j=1, \dots, d. &
+\end{flalign*}
+
+Do dalszej analizy wybrano trzy zmienne: 
+
+- 1 - *breast*,
+- 2 - *deg_malig*,
+- 3 - *class*.
+
+Interpretacje poszczególnych modeli log-liniowych zostały zamieszczone w \hyperref[tab:interpretacja_modeli]{Tabeli \ref*{tab:interpretacja_modeli}.}
+
+```{r interpretacja_modeli_chunk}
+model <- c("[1 3]", "[13]", "[1 2 3]", "[12 3]", "[12 13]", "[1 23]")
+interp <- c("Lokalizacja nowotworu w piersi, stopień złośliwości nowotworu oraz wystąpienie nawrotu choroby są niezależne. Dodatkowo złośliwość ma rozkład równomierny.",
+            "Lokalizacja nowotworu w piersi oraz wystąpienie nawrotu choroby są zależne. Stopień złośliwości nowotworu jest od nich niezależny i ma rozkład równomierny.",
+            "Lokalizacja nowotworu w piersi, stopień złośliwości nowotworu oraz wystąpienie nawrotu choroby nie wykazują zależności między sobą.",
+            "Istnieje zależność między lokalizacją nowotworu w piersi oraz stopniem złośliwości nowotworu. Wystąpienie nawrotu choroby jest od nich niezależne.",
+            "Przy ustalonej lokalizacji nowotworu w piersi, jego stopień złośliwości oraz status nawrotu są niezależne (inaczej: są warunkowo niezależne).",
+            "Stopień złośliwości nowotworu oraz wystąpienie nawrotu choroby są zależne. Lokalizacja nowotworu w piersi jest od nich niezależna.")
+
+table <- data.frame(model = model, interp = interp)
+kable(table,
+      col.names = c("Model", "Interpretacja"),
+      booktabs = TRUE,
+      caption = "\\label{tab:interpretacja_modeli}Interpretacja wybranych modeli log-liniowych") %>% 
+  column_spec(2, width = "13cm")
+```
+
+## Zadanie 3 {#l5z3}
+
+W tym zadaniu należało, w oparciu o wybrane zmienne, zweryfikować hipotezy:
+
+a) zmienne są wzajemnie niezależne,
+b) zmienna 1 jest niezależna od zmiennych 2 i 3, ale zmienne 2 i 3 są zależne,
+c) zmienna 1 jest warunkowo niezależna od zmiennej 2, pod warunkiem zmiennej 3.
+
+Formalnie, badamy hipotezę zerową $H_0: \mathcal{M}=\mathcal{M}^0$ przeciwko hipotezie alternatywnej\newline$H_1: \mathcal{M}=\mathcal{M}^1 \ \wedge \ \mathcal{M}\neq\mathcal{M}^0$, gdzie $\mathcal{M}^1$ jest nadmodelem $\mathcal{M}^0$. Ważną informacją na temat tego typu testów jest fakt, że brak podstaw do odrzucenia hipotezy zerowej nie oznacza, że model $\mathcal{M}^0$ najlepiej opisuje nasze dane oraz występujące w nich zależności. Mówi nam to jedynie, że nadmodel z hipotezy alternatywnej jest od niego pod tym względem gorszy. Dlatego w każdym podpunkcie testy przeprowadzimy dla wszystkich możliwych nadmodeli oraz podamy wspólną dla nich interpretację wyników. Jako poziom istotności przyjęto $\alpha=0,05$.
+
+Oznaczmy przez $G^2\left(\mathcal{M}^0\right)$ statystykę testową w asymptotycznym teście ilorazu wiarogodności do weryfikacji hipotez
+
+$$
+H_0: \mathcal{M}=\mathcal{M}^0, \quad H_1:\mathcal{M}=\mathcal{M}_d \ \wedge \ \mathcal{M}\neq\mathcal{M}^0,
+$$
+
+gdzie $\mathcal{M}_d=[12 \dots d]$ jest modelem pełnym, a $d$ - liczbą badanych zmiennych. Analogicznie $G^2\left(\mathcal{M}^1\right)$ to statystyka testowa w asymptotycznym teście ilorazu wiarogodności do weryfikacji hipotez
+
+$$
+H_0: \mathcal{M}=\mathcal{M}^1, \quad H_1:\mathcal{M}=\mathcal{M}_d \ \wedge \ \mathcal{M}\neq\mathcal{M}^1.
+$$
+
+Ponadto, niech $G^2\left(\mathcal{M}^0\;\middle|\;\mathcal{M}^1\right)$ oznacza statystykę testową w asymptotycznym teście ilorazu wiarogodności do weryfikacji hipotez
+
+$$
+H_0: \mathcal{M}=\mathcal{M}^0, \quad H_1:\mathcal{M}=\mathcal{M}^1 \ \wedge \ \mathcal{M}\neq\mathcal{M}^0.
+$$
+
+Zachodzi następująca równość:
+
+\begin{align*}
+G^2\left(\mathcal{M}^0\right)-G^2\left(\mathcal{M}^1\right)&=-2\ln\frac{\sup_{\mathbf{p}\in\mathcal{P}_0}\mathbb{P}_\mathbf{p}\left(\mathbf{Y}=\mathbf{y}\right)}{\sup_{\mathbf{p}\in\mathcal{P}}\mathbb{P}_\mathbf{p}\left(\mathbf{Y}=\mathbf{y}\right)} +2\ln\frac{\sup_{\mathbf{p}\in\mathcal{P}_1}\mathbb{P}_\mathbf{p}\left(\mathbf{Y}=\mathbf{y}\right)}{\sup_{\mathbf{p}\in\mathcal{P}}\mathbb{P}_\mathbf{p}\left(\mathbf{Y}=\mathbf{y}\right)}=\\&=-2\ln\frac{\sup_{\mathbf{p}\in\mathcal{P}_0}\mathbb{P}_\mathbf{p}\left(\mathbf{Y}=\mathbf{y}\right)}{\sup_{\mathbf{p}\in\mathcal{P}_1}\mathbb{P}_\mathbf{p}\left(\mathbf{Y}=\mathbf{y}\right)}=G^2\left(\mathcal{M}^0\;\middle|\;\mathcal{M}^1\right),
+\end{align*}
+
+gdzie $\mathcal{P}_0$, $\mathcal{P}_1$ i $\mathcal{P}$ odpowiadają przestrzeni parametrów modelów odpowiednio $\mathcal{M}^0$, $\mathcal{M}^1$ i $\mathcal{M}$, oraz $\mathbf{y}$ jest realizacją wektora losowego $\mathbf{Y}$.
+
+\newpage
+
+### a) Zmienne są wzajemnie niezależne
+
+\begin{gather*}
+H_0:\mathcal{M}=[1 \ 2 \ 3] \\
+H_1:\mathcal{M} \in \left\{[12 \ 3], [13 \ 2], [1 \ 23], [12 \ 13], [12 \ 23], [13 \ 23], [12 \ 13 \ 23], [123]\right\} \wedge \mathcal{M} \neq [1 \ 2 \ 3]
+\end{gather*}
+
+```{r zmienne_niezalezne_chunk}
+data_3 <- as.data.frame(xtabs(~ breast + deg_malig + class, data=cancer))
+model <- c("[12 3]", "[13 2]", "[1 23]", "[12 13]","[12 23]",
+           "[13 23]", "[12 13 23]", "[123]")
+
+M0 <- glm(Freq ~ breast + deg_malig + class, family=poisson, data=data_3)
+M1 <- list(glm(Freq ~ breast * deg_malig + class, family=poisson, data=data_3),
+           glm(Freq ~ breast * class + deg_malig, family=poisson, data=data_3),
+           glm(Freq ~ breast + deg_malig * class, family=poisson, data=data_3),
+           glm(Freq ~ (breast * deg_malig) + (breast * class), family=poisson, data=data_3),
+           glm(Freq ~ (breast * deg_malig) + (deg_malig * class), family=poisson, data=data_3),
+           glm(Freq ~ (breast * class) + (deg_malig * class), family=poisson, data=data_3),
+           glm(Freq ~ (breast * deg_malig) + (breast * class) + (deg_malig * class), family=poisson, data=data_3),
+           glm(Freq ~ breast * deg_malig * class, family=poisson, data=data_3))
+
+alpha <- 0.05
+p_values <- sapply(M1, function(x) anova(M0, x, test="Chisq")$"Pr(>Chi)"[2])
+H0 <- ifelse(p_values < alpha, "Odrzucona", "Nie ma podstaw do odrzucenia")
+
+table <- data.frame(model, p_values, H0)
+kable(table,
+      col.names = c("Model", "\\textit{p}-value", "Hipoteza zerowa"),
+      booktabs = TRUE,
+      caption = "\\label{tab:zmienne_niezalezne}Wyniki weryfikacji hipotez dla modelu log-liniowego [1 2 3]")
+```
+
+Wszystkie modele w \hyperref[tab:zmienne_niezalezne]{Tabeli \ref*{tab:zmienne_niezalezne}.} zawierające zależność między stopniem złośliwości guza a statusem nawrotu choroby prowadzą do odrzucenia $H_0$. Oznacza to, że zmienne nie są wzajemnie niezależne i kluczowy aspekt odgrywa interakcja między nimi. Odrzucenie hipotezy zerowej dla modeli [12 3], [13 2] oraz [12 13] jest spowodowane tym, że żaden z tych modeli nie uwzględnia tej zależności, zatem nie prowadzi to do poprawy dopasowania modelu.
+
+### b) Zmienna 1 jest niezależna od zmiennych 2 i 3, ale zmienne 2 i 3 są zależne
+
+\begin{gather*}
+H_0:\mathcal{M}=[1 \ 23] \\
+H_1:\mathcal{M} \in \left\{[12 \ 23], [13 \ 23], [12 \ 13 \ 23], [123]\right\} \wedge \mathcal{M} \neq [1 \ 23]
+\end{gather*}
+
+```{r 2_3_zalezne_chunk}
+model <- c("[12 23]", "[13 23]", "[12 13 23]", "[123]")
+
+M0 <- glm(Freq ~ breast + deg_malig * class, family=poisson, data=data_3)
+M1 <- list(glm(Freq ~ (breast * deg_malig) + (deg_malig * class), family=poisson, data=data_3),
+           glm(Freq ~ (breast * class) + (deg_malig * class), family=poisson, data=data_3),
+           glm(Freq ~ (breast * deg_malig) + (breast * class) + (deg_malig * class), family=poisson, data=data_3),
+           glm(Freq ~ breast * deg_malig * class, family=poisson, data=data_3))
+
+alpha <- 0.05
+p_values <- sapply(M1, function(x) anova(M0, x, test="Chisq")$"Pr(>Chi)"[2])
+H0 <- ifelse(p_values < alpha, "Odrzucona", "Nie ma podstaw do odrzucenia")
+
+table <- data.frame(model, p_values, H0)
+kable(table,
+      col.names = c("Model", "\\textit{p}-value", "Hipoteza zerowa"),
+      booktabs = TRUE,
+      escape = FALSE,
+      caption = "\\label{tab:2_3_zalezne}Wyniki weryfikacji hipotez dla modelu log-liniowego [1 23]")
+```
+
+W \hyperref[tab:2_3_zalezne]{Tabeli \ref*{tab:2_3_zalezne}.} żaden z czterech nadmodeli dodających zależności ze zmienną *breast* nie daje podstaw do odrzucenia $H_0$, czyli dodanie z nią interakcji nie poprawia istotnie dopasowania modelu. **Potwierdza to, że lokalizacja guza jest niezależna od stopnia jego złośliwości czy statusu nawrotu (MOCNE ZDANIE, MOŻE BYĆ ZA MOCNE)**. 
+
+### c) Zmienna 1 jest warunkowo niezależna od zmiennej 2, pod warunkiem zmiennej 3
+
+\begin{gather*}
+H_0:\mathcal{M}=[13 \ 23] \\
+H_1:\mathcal{M} \in \left\{[12 \ 13\ 23], [123]\right\} \wedge \mathcal{M} \neq [13 \ 23]
+\end{gather*}
+
+```{r 1_2_warunkowo_chunk}
+model <- c("[12 13 23]", "[123]")
+
+M0 <- glm(Freq ~ (breast *class) + (deg_malig * class), family=poisson, data=data_3)
+M1 <- list(glm(Freq ~ (breast * deg_malig) + (breast * class) + (deg_malig * class), family=poisson, data=data_3),
+           glm(Freq ~ breast * deg_malig * class, family=poisson, data=data_3))
+
+alpha <- 0.05
+p_values <- sapply(M1, function(x) anova(M0, x, test="Chisq")$"Pr(>Chi)"[2])
+H0 <- ifelse(p_values < alpha, "Odrzucona", "Nie ma podstaw do odrzucenia")
+
+table <- data.frame(model, p_values, H0)
+kable(table,
+      col.names = c("Model", "\\textit{p}-value", "Hipoteza zerowa"),
+      booktabs = TRUE,
+      escape = FALSE,
+      caption = "\\label{tab:1_2_warunkowo}Wyniki weryfikacji hipotez dla modelu log-liniowego [13 23]")
+```
+
+Brak podstaw do odrzucenia $H_0$ w obu nadmodelach w \hyperref[tab:1_2_warunkowo]{Tabeli \ref*{tab:1_2_warunkowo}.} oznacza, że przy ustalonym statusie nawrotu choroby, lokalizacja guza oraz jego stopień złośliwości są niezależne, zatem nie ma potrzebny dodawania interakcji między tymi zmiennymi. 
+
+## Zadanie 4
+
+W tym zadaniu wybrano najlepszy model opisujący wybrane zmienne za pomocą kryteriów informacyjnych Akaike oraz Bayesa.
+
+Kryterium informacyjne Akaike (AIC) określone jest wzorem
+
+$$
+AIC=-2\ln L \left(\hat{\theta}\;\middle|\;\mathbf{y}\right) + 2k,
+$$
+
+gdzie $L$ jest funkcją wiarogodności związaną z danym modelem parametrycznym, $\hat{\theta}$ jest estymatorem największej wiarogodności parametru $\theta$ modelu, $\mathbf{y}$ jest pewną realizacją wektora losowego $\mathbf{Y}$, a $k$ jest liczbą estymowanych parametrów modelu. 
+
+Natomiast bayesowskie kryterium informacyjne (BIC) określone jest wzorem
+
+$$
+BIC=-2\ln L \left(\hat{\theta}\;\middle|\;\mathbf{y}\right) + k\ln n,
+$$
+
+gdzie $L$, $\hat{\theta}$, $\mathbf{y}$ i $k$ jak poprzednio, oraz $n$ to liczba danych. Widać więc, że kara za wymiar modelu jest większa w przypadku modelu BIC.
+
+W przypadku modeli log-liniowych dla tabel kontyngencji za AIC oraz BIC przyjmuje się odpowiednio
+
+\begin{gather*}
+AIC' = G^2 - 2df, \\
+BIC' = G^2 - k \cdot df,
+\end{gather*}
+
+gdzie $G^2$ jest statystyką testową w asymptotycznym teście ilorazu wiarogodności do weryfikacji hipotezy, że dany model jest dobrze dopasowany do danych, przy alternatywie modelu pełnego, $df$ jest liczbą stopni swobody asymptotycznego rozkładu $\chi^2$ tej statystki, natomiast $k$ jak poprzednio.
+
+### a) AIC
+
+```{r AIC, warning=FALSE}
+# warning związany z niewykryciem zmiennej breast w optymalnym modelu
+
+M_full <- glm(Freq ~ breast * deg_malig * class, 
+              family = poisson, 
+              data = data_3,
+              contrasts = list(breast = contr.sum, 
+                               deg_malig = contr.sum, 
+                               class = contr.sum))
+
+model.AIC <- step(M_full, direction="backward", k=2, trace=FALSE)
+```
+
+Model wybrany przez AIC - ``r deparse(formula(model.AIC))``, jest równoważny modelowi log-liniowemu [23]. W tym modelu stopień złośliwości raka oraz status nawrotu choroby są od siebie zależne, natomiast lokalizacja guza w piersi jest od nich niezależna i ma rozkład równomierny. Otrzymujemy zatem model postaci
+
+$$
+l_{ijk} = \lambda + \lambda_j^{(2)} + \lambda_k^{(3)} + \lambda_{jk}^{(23)},
+$$
+
+gdzie $i\in\{1,2\}$, $j\in\{1,2,3\}$, $k  \in\{1,2\}$. Wynik ten potwierdza nasze przypuszczenia z sekcji \ref{l5z3}.
+
+```{r loglin_parametry_chunk}
+params <- unname(c(coef(model.AIC)))
+# Mamy intercept, deg_malig 1 i 2, class 1 oraz deg_malig1:class1 i deg_malig:2:class1
+
+params <- append(params, -params[2]-params[3], after=3)
+params <- append(params, -params[5], after=5)
+params <- append(params, -params[7]-params[8], after=8)
+params <- append(params, -params[7], after=9)
+params <- append(params, -params[8], after=10)
+params <- append(params, -params[9], after=11)
+
+rows <- c("$\\hat{\\lambda}$",
+          "$\\hat{\\lambda}_1^{(2)}$",
+          "$\\hat{\\lambda}_2^{(2)}$",
+          "$\\hat{\\lambda}_3^{(2)}$",
+          "$\\hat{\\lambda}_1^{(3)}$",
+          "$\\hat{\\lambda}_2^{(3)}$",
+          "$\\hat{\\lambda}_{11}^{(23)}$",
+          "$\\hat{\\lambda}_{21}^{(23)}$",
+          "$\\hat{\\lambda}_{31}^{(23)}$",
+          "$\\hat{\\lambda}_{12}^{(23)}$",
+          "$\\hat{\\lambda}_{22}^{(23)}$",
+          "$\\hat{\\lambda}_{32}^{(23)}$")
+
+params <- data.frame(rows, params)
+
+kable(params,
+      col.names = c("Współczynniki", "Oszacowania"),
+      row.names = FALSE,
+      escape = FALSE,
+      booktabs = TRUE,
+      caption = "\\label{tab:loglin_parametry}Oszacowania parametrów")
+```
+
+W \hyperref[tab:loglin_parametry]{Tabeli \ref*{tab:loglin_parametry}.} podano estymatory parametrów wyznaczonego modelu. Najczęściej występującym stopniem złośliwości guza jest drugi, a najrzadziej - pierwszy. Z większym prawdopodobieństwem trafimy na pacjentkę z brakiem nawrotu choroby niż z. Dodatkowo, dla pierwszego i drugiego stopnia złośliwości parametry przy braku nawrotu choroby są dodatnie, oraz dla trzeciego silnie dodatnie przy nawrocie. Widać więc wyraźny wzrost ryzyka nawrotu choroby wraz ze wzrostem stopnia złośliwości guza.
+
+\newpage
+
+```{r licznosci_oszacowania_chunk}
+wyniki <- data_3
+wyniki$m_hat <- fitted(model.AIC)
+wyniki$p_hat <- wyniki$m_hat/sum(wyniki$m_hat)
+wyniki <- wyniki[order(wyniki$p_hat, wyniki$breast),]
+
+kable(wyniki,
+      col.names = c("\\textit{breast}", "\\textit{deg\\_malig}", "\\textit{class}",
+                    "$m_{ijk}$", "$\\hat{m}_{ijk}$", "$\\hat{p}_{ijk}$"),
+      escape = FALSE,
+      booktabs = TRUE,
+      row.names = FALSE,
+      caption = "\\label{tab:licznosci_oszacowania}Oszacowane parametry")
+```
+
+\hyperref[tab:licznosci_oszacowania]{Tabela \ref*{tab:licznosci_oszacowania}.} przedstawia oszacowane liczności oraz prawdopodobieństwa danych konfiguracji. Można zauważyć, że najmniejszą estymowaną licznością (a więc najniższym prawdopodobieństwem wystąpienia) charakteryzuje się grupa pacjentek z nawrotem choroby o pierwszym stopniu złośliwości guza, natomiast największe - brak nawrotu choroby, złośliwość stopnia drugiego. Należy również zauważyć, że liczności $\hat{m}_{ijk}$ i prawdopodobieństwa $\hat{p}_{ijk}$ są parami równe, co wynika bezpośrednio z faktu, że w wybranym modelu [23] zmienna *breast* ma rozkład równomierny.
+
+### BIC
+
+```{r BIC, warning=FALSE}
+# warning związany z niewykryciem zmiennej breast w optymalnym modelu
+n <- nrow(cancer)
+
+model.BIC <- step(M_full, direction="backward", k=log(n), trace=FALSE)
+```
+
+BIC również wybrało model [23] - ``r deparse(formula(model.BIC))``.
+
+W poniższej \hyperref[tab:IC_wartosci]{Tabeli \ref*{tab:IC_wartosci}.} podano otrzymane wartości kryteriów informacyjnych.
+
+```{r IC_wartosci_chunk}
+df <- data.frame(AIC(model.AIC), BIC(model.BIC))
+rownames(df) <- "Wartości"
+
+kable(df,
+      col.names = c("AIC", "BIC"),
+      booktabs = TRUE,
+      row.names = TRUE,
+      caption = "\\label{tab:IC_wartosci}Wartości kryteriów informacyjnych")
+```
+
+\newpage
+
+# Lista 6
