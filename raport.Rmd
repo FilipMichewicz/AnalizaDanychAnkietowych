@@ -20,6 +20,7 @@ lot: true
 ```{r setup, include=FALSE}
 # WCZYTANIE BIBLIOTEK
 library(binom)
+library(DescTools)
 library(ggplot2)
 library(ggmosaic2)
 library(grid)
@@ -279,15 +280,15 @@ kable(table,
 
 \hyperref[tab:niezaleznosc_warunkowa]{Tabela \ref*{tab:niezaleznosc_warunkowa}.} obrazuje występowanie zależności między statusem nawrotu choroby a przekroczeniem torebki węzła chłonnego. Wyjątek stanowi przypadek, w którym pacjentki zostały poddane radioterapii. Może to wynikać z faktu, że leczenie łagodzi ten konkretny symptom, lub z mniejszej liczebności tej grupy w porównaniu z grupą kobiet, które nie zostały poddane radioterapii (wynosi ona `r paste0(nrow(cancer[cancer$irradiat=="yes",]), "/", nrow(cancer), " = ", round(nrow(cancer[cancer$irradiat=="yes",])/nrow(cancer)*100, 2), "% danych")`).
 
-## Zadanie 2
+## Zadanie 2 
 
 W zadaniu przedstawiono interpretację wskazanych modeli log-liniowych dla analizowanej trójki zmiennych.
 
 Zbiór $\left\{Y_i:i \in \mathcal{I}=\{1,2,\dots,I\}-\text{skończony zbiór indeksów}\right\}$ podlega modelowi log-liniowemu, jeżeli $\ell \in \mathcal{M}$, gdzie $\mathcal{M}$ jest pewną podprzestrzenią przestrzeni $\mathbb{R}^I$, tzn. $\ell \in \mathcal{M} \Leftrightarrow \ell = \mathbb{X}\beta$, gdzie $\mathbb{X}$ jest znaną macierzą wymiaru $I \times p$, $rank\left(\mathbb{X}\right)=p<I$, a $\beta$ jest $p$-wymiarowym wektorem nieznanych parametrów modelu.
 
-Załóżmy, że badamy próbę $n$ obserwacji (pacjentek), ankieta zawiera $d$ pytań, z czego $j$-te zmienna kategoryczna przyjmuje $L_j$ poziomów, $j=1,\dots,d$ (te liczby są znane). Niech $p_\mathbf{i}$ oznacza prawdopodobieństwo (nieznane), że losowo wybrana obserwacja należy do $\mathbf{i}$-tej komórki tabeli kontyngencji $\mathbf{i}=\left(i_1,\dots,i_d\right), \ i_j \in L_j$. Wszystkich możliwych konfiguracji jest $L_1L_2 \dots L_d$. 
+Załóżmy, że badamy próbę $n$ obserwacji (pacjentek), ankieta zawiera $d$ pytań, z czego $j$-ta zmienna kategoryczna przyjmuje $L_j$ poziomów, $j=1,\dots,d$ (te liczby są znane). Niech $p_\mathbf{i}$ oznacza prawdopodobieństwo (nieznane), że losowo wybrana obserwacja należy do $\mathbf{i}$-tej komórki tabeli kontyngencji $\mathbf{i}=\left(i_1,\dots,i_d\right), \ i_j \in L_j$. Wszystkich możliwych konfiguracji jest $L_1L_2 \dots L_d$. 
 
-Nietrudno zauważyć, że liczności $y_\mathbf{i}$ są realizacjami współrzędnych $Y_\mathbf{i}$ wektora losowego z rozkładu wielomianowego $\mathcal{M}_I\left(n,\mathbf{p}\right)$, gdzie $\mathbf{p}=\left\{p_\mathbf{i}: \mathbf{i} \in \mathcal{I}\right\}$, $\sum_{\mathbf{i} \in \mathcal{I}} p_\mathbf{i}=1$, $\mathcal{I}=\bigotimes_{j=1}^{d} \{1, \dots, L_j\}$, $I=\prod_{j=1}^d L_j$, $n=\sum_{\mathbf{i} \in \mathcal{I}}Y_\mathbf{i}$.
+Nietrudno zauważyć, że liczności $y_\mathbf{i}$ są realizacjami współrzędnych $Y_\mathbf{i}$ wektora losowego z rozkładu wielomianowego $\mathcal{M}_I\left(n,\mathbf{p}\right)$, gdzie $\mathbf{p}=\left\{p_\mathbf{i}: \mathbf{i} \in \mathcal{I}\right\}$, $\mathcal{I}=\bigotimes_{j=1}^{d} \{1, \dots, L_j\}$, $\sum_{\mathbf{i} \in \mathcal{I}} p_\mathbf{i}=1$, $I=\prod_{j=1}^d L_j$, $n=\sum_{\mathbf{i} \in \mathcal{I}}Y_\mathbf{i}$.
 
 W przypadku takich danych modele log-liniowe zapisuje się w tzw. parametryzacji ANOVA:
 
@@ -595,3 +596,201 @@ kable(df,
 \newpage
 
 # Lista 6
+
+Lista szósta skupia się na badaniu siły zależności między zmiennymi za pomocą miar współzmienności oraz analizie korespondencji.
+
+## Zadanie 1 {#l6z1}
+
+W tym zadaniu należało napisać definicję funkcji, przyjmującej argument w postaci dwuwymiarowej tabeli wielodzielczej (macierz $R \times C$), a zwracającej wartość estymatora współczynnika $\tau$ Goodmana i Kruskala.
+
+Niech $\left\{p_{1+},\dots,p_{R+}\right\}$ i $\left\{p_{+1},\dots,p_{+C}\right\}$ oznaczają odpowiednio rozkłady zmiennej $W_1$, przyjmującej $R$ możliwych wartości i $W_2$, przyjmującej $C$ możliwych wartości. Jedną z miar zmienności zmiennej losowej jest współczynnik Giniego, który w przypadku zmiennej nominalnej $W_2$ jest postaci
+
+$$
+V\left(W_2\right) = \sum_{j=1}^Cp_{+j}\left(1-p_{+j}\right)=1-\sum_{j=1}^Cp_{+j}^2,
+$$
+
+co równa się prawdopodobieństwu, że dwie niezależne obserwacje zmiennej $W_2$ przyjmą wartości z dwóch różnych kategorii. Współczynnik ten przyjmuje wartość najmniejszą równą zero, gdy zmienna $W_2$ jest zdegenerowana, a największą, gdy jej rozkład jest równomierny $\left(V\left(W_2\right)=1-\sum_{j=1}^C\frac{1}{C^2}=\frac{C-1}{C}\right)$. W przypadku, gdy chcemy określić na ile znajomość kategorii zmiennej $W_1$ redukuje zmienność zmiennej losowej $W_2$, definiujemy warunkową zmienność zmiennej $W_2$, pod warunkiem, że $W_1=i$:
+
+$$
+V\left(W_2 \;\middle|\; W_1=i\right) = 1 - \sum_{j=1}^C p_{j \mid i}^2,
+$$
+
+gdzie $p_ij=\mathbb{P}\left(W_2=j \;\middle|\; W_1=i\right)$. Jeżeli zmienne $W_1$ i $W_2$ są niezależne, to warunkowa zmienność jest równa współczynnikowi Giniego. Wielkość redukcji jest największa wtedy i tylko wtedy, gdy $p_{j \mid i}=1$ (znajomość kategorii zmiennej $W_1$ jednoznacznie wyznacza kategorię zmiennej $W_2$). Ponieważ $W_1$ może przyjąć dowolną z $1,\dots,R$ wartości z prawdopodobieństwem odpowiednio $p_{1+},\dots,p_{R+}$, to średnia warunkowa zmienność zmiennej $W_2$, pod warunkiem zmiennej $W_1$, ma postać
+
+$$
+\mathbb{E}\left[V\left(W_2 \;\middle|\; W_1\right)\right] = \sum_{i=1}^R p_{i+} V\left(W_2 \;\middle|\; W_1=i\right) = \sum_{i=1}^R p_{i+} \left(1 - \sum_{j=1}^C p_{j \mid i}^2,\right)= 1 - \sum_{i=1}^R \sum_{j=1}^C \frac{p_{ij}^2}{p_{i+}}.
+$$
+
+Ostatecznie, stopień redukcji zmienności zmiennej $W2$, przy znajomości zmiennej $W_1$, można określić następująco:
+
+$$
+\tau = \frac{V\left(W_2\right) - \mathbb{E}\left[V\left(W_2 \;\middle|\; W_1\right)\right]}{V\left(W_2\right)} = \frac{\sum\limits_{i=1}^R \sum\limits_{j=1}^C p_{ij}^2/p_{i+}-\sum\limits_{j=1}^Cp_{+j}^2}{1-\sum\limits_{j=1}^Cp_{+j}^2}.
+$$
+
+Współczynnik ten nazywamy współczynnikiem $\tau$ Goodmana i Kruskala, lub w skrócie - współczynnikiem $\tau$. Jest on dobrze określony wtedy i tylko wtedy, gdy zmienna $W_2$ jest niezdegenerowana.
+
+Współczynnik ten posiada następujące własności:
+\begin{itemize}
+\item $0 \leq \tau \leq 1$, \\
+\item $\tau = 0 \Leftrightarrow W_1 \perp W_2$, \\
+\item $\tau = 1 \Leftrightarrow \forall \ i \in \left\{1,\dots,R\right\} \ \exists \ j \in \left\{1,\dots,C\right\} \ p_{i \mid j} = 1$.
+\end{itemize}
+
+Ma on jednak dwie spore wady. Po pierwsze, jeżeli liczba kategorii $C$ zmiennej $W_2$ będzie duża, to wartość współczynnika Giniego będzie dla wielu rozkładów bliska jedności, a co za tym idzie, wartość współczynnika $\tau$ będzie bliska zeru. Po drugie, współczynnik $\tau$ jest niesymetryczny, gdyż przyjmuje różne wartości w zależności od przyjętej zmiennej zależnej (zamiana miejscami zmiennych $W_1$ i $W_2$ powoduje zmianę wartości współczynnika $\tau$). Pomysłem na rozwiązanie tego problemu jest przyjęcie wartości $\tau$ jako średniej dwóch wartości: stopnia redukcji zmienności $W_2$, przy znajomości $W_1$ i stopnia redukcji zmienności $W_1$, przy znajomości $W_2$. Innymi słowy:
+
+$$
+\tau' = \left(\frac{V\left(W_2\right) - \mathbb{E}\left[V\left(W_2 \;\middle|\; W_1\right)\right]}{V\left(W_2\right)} + \frac{V\left(W_1\right) - \mathbb{E}\left[V\left(W_1 \;\middle|\; W_2\right)\right]}{V\left(W_1\right)}\right) \cdot \frac{1}{2}.
+$$
+
+W praktyce nie znamy rozkładów zmiennych $W_1$ oraz $W_2$. Wówczas wyznaczamy wartość $\tilde{\tau}$ - estymatora współczynnika $\tau$, w oparciu o estymatory największej wiarogodności poszczególnych nieznanych prawdopodobieństw:
+
+$$
+\tilde{\tau} = \frac{\sum\limits_{i=1}^R \sum\limits_{j=1}^C \frac{n_{ij}^2}{n n_{i+}} - \sum\limits_{j=1}^C \left(\frac{n_{+j}}{n}\right)^2}{1 - \sum\limits_{j=1}^C \left(\frac{n_{+j}}{n}\right)^2}.
+$$
+
+Tak samo jak w przypadku współczynnika $\tau$, wartość estymatora $\tilde{\tau}$ zależy od tego, którą zmienną przyjmiemy jako zależną, zatem również możemy dokonać symetryzacji za pomocą odpowiedniej średniej:
+
+$$
+\tilde{\tau}' = \left(\frac{\sum\limits_{i=1}^R \sum\limits_{j=1}^C \frac{n_{ij}^2}{n n_{i+}} - \sum\limits_{j=1}^C \left(\frac{n_{+j}}{n}\right)^2}{1 - \sum\limits_{j=1}^C \left(\frac{n_{+j}}{n}\right)^2} + \frac{\sum\limits_{j=1}^C \sum\limits_{i=1}^R \frac{n_{ij}^2}{n n_{+j}} - \sum\limits_{i=1}^R \left(\frac{n_{i+}}{n}\right)^2}{1 - \sum\limits_{i=1}^R \left(\frac{n_{i+}}{n}\right)^2}\right) \cdot \frac{1}{2}.
+$$
+
+\newpage
+
+Poniżej zamieszczona została implementacja opisanego powyżej estymatora $\tilde{\tau}$ współczynnika $\tau$.
+
+```{r tau_est, echo=TRUE}
+tau_est <- function(t){
+  
+  n <- sum(t)
+  
+  n_ij <- unname(t)
+  n_j <- colSums(n_ij)
+  n_i <- rowSums(n_ij)
+  
+  sum1 <- sum(n_ij^2/n_i)/n
+  sum2 <- sum((n_j/n)^2)
+  
+  tau <- (sum1 - sum2)/(1-sum2)
+  return(tau)
+}
+```
+
+## Zadanie 2 {#l6z2}
+
+Zadanie drugie wymaga napisania definicji funkcji, przyjmującej argument w postaci dwuwymiarowej tabeli wielodzielczej $\left(\text{macierz } R \times C\right)$, a zwracającej wartość estymatora empirycznej korelacji odległości.
+
+Korelacja odległości jest innowacyjną miarą zależności między dwoma wektorami losowymi, niekoniecznie tego samego wymiaru. Ogólnie, dla wektorów losowych $\mathbf{X}$ i $\mathbf{Y}$ o znanych funkcjach charakterystycznych $\phi_{\mathbf{x}}(\mathbf{t})$ oraz $\phi_{\mathbf{y}}(\mathbf{t})$, definiuje się kowariancję odległości między wektorami $\mathbf{X}$ oraz $\mathbf{Y}$ jako pierwiastek kwadratowy z $\text{dCov}^2$ postaci
+
+$$
+\text{dCov}^2\left(\mathbf{X},\mathbf{Y}\right) = \int_{R^{d_x+d_y}} \frac{\|\phi_{\mathbf{x},\mathbf{y}}(\mathbf{t},\mathbf{s})-\phi_{\mathbf{x}}(\mathbf{t})\phi_{\mathbf{y}}(\mathbf{s})\|^2}{c_{d_x}c_{d_y}\|\mathbf{t}\|_{d_x}^{d_x+1}\|\mathbf{s}\|_{d_y}^{d_y+1}} \, d\mathbf{t}d\mathbf{s},
+$$
+
+gdzie $d_x$ i $d_y$ oznaczają wymiary odpowiednio wektorów $\mathbf{X}$ i $\mathbf{Y}$, $c_{d_x}=\frac{\pi^{\left(1+d_x\right)/2}}{\Gamma\left(\left(1+d_x\right)/2\right)}$ oraz\newline$c_{d_y}=\frac{\pi^{\left(1+d_y\right)/2}}{\Gamma\left(\left(1+d_y\right)/2\right)}$, $\|\mathbf{z}\|_{d_z}$ oznacza normę euklidesową dla $\mathbf{z} \in \mathbb{R}^{d_z}$, $\Gamma$ - funkcję gamma oraz $\|\phi\|^2=\phi\bar{\phi}$ w przypadku zespolonych funkcji $\phi$.
+
+Korelację uzyskuje się poprzez odpowiednie unormowanie kowariancji
+
+$$
+\text{dCor}\left(\mathbf{X},\mathbf{Y}\right) = \frac{\text{dCov}\left(\mathbf{X},\mathbf{Y}\right)}{\sqrt{\text{dCov}\left(\mathbf{X},\mathbf{X}\right)\text{dCov}\left(\mathbf{Y},\mathbf{Y}\right)}}.
+$$
+
+Do najważniejszych własności korelacji odległości należą:
+\begin{itemize}
+\item $\text{dCor}\left(\mathbf{X},\mathbf{Y}\right) = 0 \Leftrightarrow \mathbf{X} \perp \mathbf{Y}$, \\
+\item wykrywanie nieliniowych powiązań.
+\end{itemize}
+
+\newpage
+
+Przy założeniu wielomianowego schematu próbkowania, korelacja odległości między $\mathbf{X}$ i $\mathbf{Y}$ jest postaci
+
+$$
+\text{dCor}\left(\mathbf{X},\mathbf{Y}\right) = \frac{\sqrt{\sum\limits_{i=1}^R \sum\limits_{j=1}^C \left(p_{ij}-p_{i+}p_{+j}\right)^2}}{\left[\sum\limits_{i=1}^Rp_{i+}^2\left(\sum\limits_{i=1}^Rp_{i+}^2+1\right)-2\sum\limits_{i=1}^Rp_{i+}^3\right]^{1/4}\left[\sum\limits_{j=1}^Cp_{+j}^2\left(\sum\limits_{j=1}^Cp_{+j}^2+1\right)-2\sum\limits_{j=1}^Cp_{+j}^3\right]^{1/4}}
+$$
+
+W przypadku estymatora korelacji odległości przy założeniu wielomianowego schematu próbkowania wartości nieznanych prawdopodobieństw zastępujemy ich estymatorami największej wiarogodności $\left(\hat{p}_{ij}=n_{ij}/n,\ \hat{p}_{i+}=n_{i+}/n,\ \hat{p}_{+j}=n_{+j}/n\right)$.
+
+Poniżej znajduje się implementacja opisanego powyżej estymatora $\widehat{\text{dCor}}\left(\mathbf{X},\mathbf{Y}\right)$ korelacji odległości przy założeniu wielomianowego schematu próbkowania $\text{dCor}\left(\mathbf{X},\mathbf{Y}\right)$.
+
+```{r dCor_est, echo=TRUE}
+dCor_est <- function(t){
+  
+  p_ij <- unname(prop.table(t))
+  p_i <- rowSums(p_ij)
+  p_j <- colSums(p_ij)
+  
+  num <- sqrt(sum((p_ij - outer(p_i, p_j))^2))
+  den1 <- (sum(p_i^2) * sum(p_i^2+1) - 2 * sum(p_i^3))^0.25
+  den2 <- (sum(p_j^2) * sum(p_j^2+1) - 2 * sum(p_j^3))^0.25
+  
+  dCor <- num/(den1*den2)
+  return(dCor)
+}
+```
+
+## Zadanie 3
+
+W tym zadaniu należało wybrać dwie zmienne z analizowanego zbioru danych i obliczyć wartości odpowiednich miar współzmienności tych zmiennych. Ich opis oraz implementacja znajdują się w sekcjach \ref{l6z1} oraz \ref{l6z2}.
+
+Wyznaczenie miar współzmienności dokonano o zmienne **breast** oraz **breast_quad**. W przypadku $\tilde{\tau}$ wyznaczono wartości odpowiadające przyjęciu jako zmiennej zależnej **breast**, **breast_quad** oraz ich średnią. Dodatkowo, dokonano porównania wartości funkcji `tau_est` (sekcja \ref{l6z1}) z wartością funkcji wbudowanej `GoodmanKraskalTau` z pakietu `DescTools`.
+
+\newpage
+
+```{r tabela_breast_chunk}
+t <- table(cancer$breast, cancer$breast_quad)
+
+df <- as.data.frame.matrix(t)
+df <- cbind(rownames(df), df, unname(rowSums)(t))
+df <- rbind(df, c("Suma", unname(colSums(t)), unname(sum(t))))
+kable(df,
+      col.names = c("breast", colnames(t), "Suma"),
+      row.names = FALSE,
+      booktabs = FALSE,
+      linesep = "",
+      escape = TRUE,
+      caption = "\\label{tab:breast_quad}Tabela kontyngencji dla zmiennych \\textit{breast} oraz \\textit{breast\\_quad}") %>%
+  kable_styling(latex_options = "hold_position") %>%
+  add_header_above(c(" " = 1, "breast_quad" = ncol(t), " " = 1), italic = TRUE) %>%
+  column_spec(1, border_right = TRUE) %>%
+  column_spec(6, border_right = TRUE) %>%
+  sub("breast &", "\\\\textit{breast} &", .) %>%
+  sub("Suma &", "\\\\hline\nSuma &", .)
+```
+
+\hyperref[tab:breast_quad]{Tabela \ref*{tab:breast_quad}.} przedstawia tabelę kontyngencji dla wybranych zmiennych. Danych na temat piersi lewych i prawych w zbiorze jest podobna ilość, natomiast w położeniu guza w piersi dominuje liczność jej lewa część (`r paste0(nrow(cancer[cancer$breast_quad=="left_up" | cancer$breast_quad=="left_low",]), "/", nrow(cancer), " = ", round(nrow(cancer[cancer$breast_quad=="left_up" | cancer$breast_quad=="left_low",])/nrow(cancer) * 100, 2), "%")`).
+
+```{r miary_zmien_chunk}
+breast <- cancer$breast
+breast_quad <- cancer$breast_quad
+
+t_breast <- table(breast, breast_quad)
+t_quad <- table(breast_quad, breast)
+
+tau_est_breast <- tau_est(t_breast)
+tau_est_quad <- tau_est(t_quad)
+tau_est_mean <- (tau_est_breast + tau_est_quad) / 2
+
+tau_breast <- GoodmanKruskalTau(t_breast, direction = "column")
+tau_quad <- GoodmanKruskalTau(t_quad, direction = "column")
+tau_mean <- (tau_breast + tau_quad) / 2
+
+dCor_breast <- dCor_est(t_breast)
+
+df <- data.frame(c("$\\textit{breast\\_quad} \\mid \\textit{breast}$",
+                   "$\\textit{breast} \\mid \\textit{breast\\_quad}$",
+                   "Średnia arytmetyczna"),
+                 c(tau_est_breast, tau_est_quad, tau_est_mean),
+                 c(tau_breast, tau_quad, tau_mean),
+                 c("", round(dCor_breast, 7), ""))
+
+kable(df,
+      col.names = c("", "$\\hat{\\tau}$ (własna)", "$\\hat{\\tau}$ (\\texttt{DescTools})", "$\\widehat{\\text{dCor}}$ (własna)"),
+      row.names = FALSE,
+      booktabs = FALSE,
+      linesep = "",
+      escape = FALSE,
+      caption = "\\label{tab:miary_zmien}Porównanie wartości estymatorów współczynnika $\\tau$ oraz dCor dla zmiennych \\textit{breast} i \\textit{breast\\_quad}")
+```
+
+\hyperref[tab:miary_zmien]{Tabela \ref*{tab:miary_zmien}.} pokazuje poprawność własnej implementacji wzoru na estymator współczynnika $\tau$, gdyż jej wyniki są co do miejsca po przecinku identyczne z tymi uzyskanymi za pomocą funkcji wbudowanej. Pokazują one też wcześniej wspomnianą asymetryczność. W każdym z trzech przypadków osiągana wartość jest niska, co świadczy o słabej zależności. Potwierdza ją też estymator korelacji odległościowej, który jest znacznie bliższy 0 niż 1. Jego wartość bardziej zbliżony do silniejszego współczynnika $\tilde{\tau}$. 
+
+## Zadanie 4
