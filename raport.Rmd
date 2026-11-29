@@ -29,13 +29,13 @@ library(tidyr)
 library(knitr)
 library(kableExtra)
 
-knitr::opts_chunk$set(fig.align='center', 
-                      fig.pos='H', 
-                      #dev='png', 
-                      dpi=1200, 
+knitr::opts_chunk$set(fig.align = "center", 
+                      fig.pos = "H", 
+                      dpi = 1200, 
                       fig.width = 6, 
                       fig.height = 3.5,
-                      echo=FALSE)
+                      echo = FALSE,
+                      dev = "cairo_pdf")
 
 # ZMNIEJSZENIE FONTÓW GLOBALNIE
 theme_set(
@@ -48,8 +48,6 @@ theme_set(
     )
 )
 ```
-
-\newpage
 
 ```{r przygotowanie_danych}
 cancer <- read.table("../Dane/breast-cancer.data", sep=",", na.strings="?")
@@ -100,7 +98,9 @@ cancer$irradiat <- factor(cancer$irradiat, ordered=FALSE)
 na.patients <- apply(cancer, 1, FUN = function(x) sum(is.na(x))>0)
 ```
 
-# Dane *breast-cancer*
+\newpage
+
+# Dane *breast-cancer* {#opis}
 
 W raporcie wykorzystywane są dane *breast-cancer*, które dotyczą pacjentek z rakiem piersi.
 
@@ -137,8 +137,6 @@ kable(cancer_table,
       col.names = c("Zmienna", "Typ", "Opis"),
       booktabs = TRUE,
       caption = "\\label{tab:opis_danych}Opis zmiennych w zbiorze danych breast-cancer")
-
-# %>% kable_styling(latex_options = "hold_position")
 ```
 
 **UWAGA**: W opisie danych zamieszczono dodatkowe poziomy dla pewnych zmiennych, które jednak nie występują w zbiorze. Są to:
@@ -153,20 +151,21 @@ kable(cancer_table,
 \renewcommand{\arraystretch}{0.95}
 
 ```{r licznosc_chunk}
-tabela <- lapply(names(cancer), function(col) {
-  cancer %>%
-    count(Poziom = .data[[col]], name = "Licznosc") %>%
-    mutate(Zmienna = col, Poziom = as.character(Poziom)) %>%
-    select(Zmienna, Poziom, Licznosc)
-}) %>%
+df <- lapply(names(cancer), function(col){
+    cancer %>%
+    count(poziom = .data[[col]], name = "licznosc") %>%
+    mutate(zmienna = col,
+           poziom = as.character(poziom),
+           czestosc = licznosc/sum(licznosc)) %>%
+    select(zmienna, poziom, licznosc, czestosc)
+  }) %>%
   bind_rows()
 
-tabela %>%
-  kable(
-    col.names = c("Zmienna", "Poziom", "Liczność"),
-    booktabs = TRUE,
-    caption = "\\label{tab:licznosci}Rozkład liczności poziomów zmiennych"
-  ) %>%
+kable(df,
+      col.names = c("Zmienna", "Poziom", "Liczność", "Częstość"),
+      booktabs = TRUE,
+      digits = 4,
+      caption = "\\label{tab:licznosci}Rozkład liczności i częstości poziomów zmiennych") %>%
   collapse_rows(columns = 1, valign = "middle", latex_hline = "major")
 ```
 
@@ -175,6 +174,331 @@ tabela %>%
 \newpage
 
 # Lista 2
+
+Lista druga skupia się wizualizacji rozkładów zmiennych jakościowych oraz konstrukcji przedziałów ufności dla parametru $p$ rozkładu dwumianowego.
+
+## Zadanie 1
+
+W tym zadaniu należy dla trzech wybranych zmiennych:
+
+a) sporządzić tablicę liczności i częstości,
+b) sporządzić wykresy słupkowe,
+c) sporządzić wykresy mozaikowe odpowiadające parom zmiennych.
+
+Wybrano do tego zmienne *class*, *inv_nodes* oraz *deg_malig*.
+
+### a) Tablice liczności i częstości oraz wykresy słupkowe
+
+Wartości liczności, jak i częstości zostały przedstawione w \hyperref[opis]{Sekcji \ref*{opis}}, jednak ze względu na liczbę zmiennych w całym zbiorze zostaną również przedstawione "pomniejsze" tabele.
+
+```{r class_licznosc_chunk}
+class <- cancer$class
+licznosc <- sapply(levels(class), function(x) sum(class==x))
+df_class <- data.frame(poziom = levels(class),
+                 licznosc = licznosc,
+                 procent = licznosc/length(class)) %>%
+  mutate(etykieta = paste0(licznosc, " (", round(procent*100, 2), "%)"))
+
+kable(df_class[, -4],
+      col.names = c("Poziom", "Liczność", "Częstość"),
+      booktabs = TRUE,
+      escape = FALSE,
+      row.names = FALSE,
+      digits = 4,
+      caption = "\\label{tab:class_licznosc}Rozkład liczności i częstości poziomów zmiennej \\textit{class}")
+```
+
+\hyperref[tab:class_licznosc]{Tabela \ref*{tab:class_licznosc}.} (oraz \hyperref[fig:class_slupki]{Wykres \ref*{fig:class_slupki}.}) pokazuje, że w zbiorze dominują kobiety bez statusu nawrotu choroby (jest ich ponad dwukrotnie więcej).
+
+```{r class_slupki_chunk, fig.cap="\\label{fig:class_slupki} Rozkład poziomów zmiennej \\textit{class}"}
+ggplot(df_class, aes(x = poziom, y = licznosc, fill = poziom)) +
+  geom_col(width = 0.5, show.legend = FALSE) +
+  geom_text(aes(label = etykieta),
+            vjust = -0.5,
+            size = 3.5,
+            fontface = "bold") +
+  ylim(0, max(df_class$licznosc * 1.15)) +
+  theme_minimal() +
+  labs(x = "Poziomy",
+       y = "Liczność")
+```
+
+```{r inv_licznosc_chunk}
+inv_nodes <- cancer$inv_nodes
+licznosc <- sapply(levels(inv_nodes), function(x) sum(inv_nodes==x))
+df_inv <- data.frame(poziom = factor(levels(inv_nodes),
+                                     levels = levels(inv_nodes)),
+                     licznosc = licznosc,
+                     procent = licznosc/length(inv_nodes)) %>%
+  mutate(etykieta = paste0(licznosc, " (", round(procent*100, 2), "%)"))
+
+kable(df_inv[, -4],
+      col.names = c("Poziom", "Liczność", "Częstość"),
+      booktabs = TRUE,
+      escape = FALSE,
+      row.names = FALSE,
+      digits = 4,
+      caption = "\\label{tab:inv_licznosc}Rozkład liczności i częstości poziomów zmiennej \\textit{inv\\_nodes}")
+```
+
+Z \hyperref[tab:inv_licznosc]{Tabela \ref*{tab:inv_licznosc}.} (i z \hyperref[fig:inv_slupki]{Wykresu \ref*{fig:inv_slupki}.}) można odczytać, że większość pacjentek ma zainfekowane węzły chłonne w liczbie od 0 do 2, 3-8 ma trochę poniżej 1/5, natomiast reszta ma 9 bądź więcej.
+
+```{r inv_slupki_chunk, fig.cap="\\label{fig:inv_slupki} Rozkład poziomów zmiennej \\textit{inv\\_nodes}"}
+ggplot(df_inv, aes(x = poziom, y = licznosc, fill = poziom)) +
+  geom_col(width = 0.7, show.legend = FALSE) +
+  geom_text(aes(label = etykieta),
+            vjust = -0.5,
+            size = 3.5,
+            fontface = "bold") +
+  ylim(0, max(df_inv$licznosc * 1.15)) +
+  theme_minimal() +
+  labs(x = "Poziomy",
+       y = "Liczność")
+```
+
+```{r deg_licznosc_chunk}
+deg_malig <- cancer$deg_malig
+licznosc <- sapply(levels(deg_malig), function(x) sum(deg_malig==x))
+df_deg <- data.frame(poziom = levels(deg_malig),
+                     licznosc = licznosc,
+                     procent = licznosc/length(deg_malig)) %>%
+  mutate(etykieta = paste0(licznosc, " (", round(procent*100, 2), "%)"))
+
+kable(df_deg[, -4],
+      col.names = c("Poziom", "Liczność", "Częstość"),
+      booktabs = TRUE,
+      escape = FALSE,
+      row.names = FALSE,
+      digits = 4,
+      caption = "\\label{tab:deg_licznosc}Rozkład liczności i częstości poziomów zmiennej \\textit{deg\\_malig}")
+```
+
+Według \hyperref[tab:deg_licznosc]{Tabeli \ref*{tab:deg_licznosc}.} (oraz \hyperref[fig:deg_slupki]{Wykresu \ref*{fig:deg_slupki}.}) większość pacjentek ma złośliwość guza na poziomie drugim, potem trzecim, i na sam koniec pierwszym. Jednakże w porównaniu do porzednich tabel te różnice są dużo mniejsze.
+
+```{r deg_slupki_chunk, fig.cap="\\label{fig:deg_slupki} Rozkład poziomów zmiennej \\textit{deg\\_malig}"}
+ggplot(df_deg, aes(x = poziom, y = licznosc, fill = poziom)) +
+  geom_col(width = 0.5, show.legend = FALSE) +
+  geom_text(aes(label = etykieta),
+            vjust = -0.5,
+            size = 3.5,
+            fontface = "bold") +
+  ylim(0, max(df_deg$licznosc * 1.15)) +
+  theme_minimal() +
+  labs(x = "Poziomy",
+       y = "Liczność")
+```
+
+### Wykresy mozaikowe
+
+```{r class_nodes_chunk, fig.cap="\\label{fig:class_nodes} Wykres mozaikowy dla zmiennych \\textit{class} oraz \\textit{inv\\_nodes}"}
+ggplot(cancer, aes(
+  x = class,
+  fill = inv_nodes,
+)) +
+  geom_mosaic() +
+  labs(
+    x = expression(italic("class")),
+    y = expression(italic("inv_nodes"))
+  ) +
+  theme_minimal()
+```
+
+\hyperref[fig:class_nodes]{Wykres \ref*{fig:class_nodes}.} pokazuje wyraźną zależność między statusem nawroty choroby a liczbą zainfekowanych węzłów chłonnych. W grupie bez nawrotu dominuje przedział 0-2, podczas gdy wśród pacjentek z nawrotem stanowi on tylko około połowy przypadku, a rośnie udział przedziałów od 3-5 wzwyż.
+
+```{r class_deg_chunk, fig.cap="\\label{fig:class_deg} Wykres mozaikowy dla zmiennych \\textit{class} oraz \\textit{deg\\_malig}"}
+ggplot(cancer, aes(
+  x = class,
+  fill = deg_malig,
+)) +
+  geom_mosaic() +
+  labs(
+    x = expression(italic("class")),
+    y = expression(italic("deg_malig"))
+  ) +
+  theme_minimal()
+```
+
+\hyperref[fig:class_deg]{Wykres \ref*{fig:class_deg}.} wskazuje na wyraźną zależność między statusem nawrotu choroby a stopniem złośliwości guza. Pacjentki bez nawrotu w większości mają drugi stopień złośliwości, podczas gdy w grupie z nawrotem dominuje trzeci. Ponadto zbliżone pola powierzchni obu górnych prostokątów sugerują, że w obu grupach występuje podobna liczba przypadków o najwyższym stopniu złośliwości.
+
+```{r deg_nodes_chunk, fig.cap="\\label{fig:deg_nodes} Wykres mozaikowy dla zmiennych \\textit{inv\\_nodes} oraz \\textit{deg\\_malig}"}
+ggplot(cancer, aes(
+  x = deg_malig,
+  fill = inv_nodes,
+)) +
+  geom_mosaic() +
+  labs(
+    x = expression(italic("deg_malig")),
+    y = expression(italic("inv_nodes"))
+  ) +
+  theme_minimal()
+```
+
+\hyperref[fig:deg_nodes]{Wykresu \ref*{fig:deg_nodes}.} pokazuje monotoniczny związek między złośliwością nowotworu a liczbą zainfekowanych węzłów chłonnych. W każdym przypadku większość stanowi przedział 0-2, jednak wraz ze wzrostem złośliwości jego udział maleje. Jednocześnie rośnie liczba pacjentek w przedziale 3-5 i wzwyż.
+
+## Zadanie 2
+
+W zadaniu drugim dla wybranej zmiennej binarnej wyznaczono realizację przedziału ufności na poziomie ufności $1 - \alpha = 0{,}95$ dla prawdopodobieństwa sukcesu $p$. W tym celu rozważono trzy najpopularniejsze konstrukcje przedziałów ufności na podstawie obserwacji zmiennej losowej $X \sim \mathcal{B}(n, p)$:
+
+\begin{itemize}
+  \item Cloppera-Pearsona,
+  \item Wilsona,
+  \item Walda.
+\end{itemize}
+\medskip
+
+Przedział ufności jest przedziałem dokładnym w tym sensie, że dla dowolnego $p \in (0; 1)$ oraz dowolnej liczności próby $n$ rzeczywiste prawdopodobieństwo pokrycia jest nie mniejsze niż założony poziom ufności $1 - \alpha$. Dla każdego $p \in [0; 1]$ oraz $\alpha \in (0; 1)$ zdefiniujmy zbiór $R_\alpha(p) = \underline{R}_\alpha(p) \cup \overline{R}_\alpha(p)$, gdzie:
+
+\begin{gather*}
+\underline{R}_\alpha(p) = \left\{0, 1, \dots, L_\alpha(p)\right\}, \\
+\overline{R}_\alpha(p) = \left\{U_\alpha(p), \dots, n\right\},
+\end{gather*}
+
+przy czym $L_\alpha(p)$ oraz $U_\alpha(p)$ spełniają warunki:
+
+\begin{gather*}
+\mathbb{P}_p\left(X \leq L_\alpha(p)\right) \leq \alpha/2 < \mathbb{P}_p\left(X \leq L_\alpha(p) + 1\right), \\
+\mathbb{P}_p\left(X \geq U_\alpha(p)\right) \leq \alpha/2 < \mathbb{P}_p\left(X \geq U_\alpha(p) - 1\right).
+\end{gather*}
+
+Jeżeli $\underline{R}_\alpha(p) = \emptyset$, to przyjmujemy $L_\alpha(p) = -1$, natomiast gdy $\overline{R}_\alpha(p) = \emptyset$, przyjmujemy $U_\alpha(p) = n + 1$. Oznaczmy
+
+$$
+A_\alpha(p) = \{0, 1, \dots, n\} \setminus R_\alpha(p) = \left\{L_\alpha(p) + 1, \dots, U_\alpha(p) - 1\right\}.
+$$
+
+Wówczas przedział postaci $I_\alpha(x) = \left\{p : x \in A_\alpha(p)\right\} = \left[\underline{p}_\alpha(x), \overline{p}_\alpha(x)\right]$, gdzie
+
+$$
+\underline{p}_\alpha(x) = \begin{cases}
+0, & \text{gdy } x = 0, \\
+\text{kwantyl rzędu } \alpha/2 \text{ rozkładu } \mathcal{B}e(x, n - x + 1), & \text{gdy } x > 0
+\end{cases}
+$$
+
+oraz
+
+$$
+\overline{p}_\alpha(x) = \begin{cases}
+1, & \text{gdy } x = n, \\
+\text{kwantyl rzędu } 1 - \alpha/2 \text{ rozkładu } \mathcal{B}e(x + 1, n - x), & \text{gdy } x < n,
+\end{cases}
+$$
+
+jest realizacją przedziału ufności dla parametru $p$ na poziomie ufności $1 - \alpha$ ($\mathcal{B}e$ oznacza rozkład beta).
+
+Przedział ufności Wilsona jest przedziałem asymptotycznym wyprowadzanym poprzez odwrócenie testu wynikowego (*score test*). W przypadku estymacji prawdopodobieństwa sukcesu $p$, estymator największej wiarogodności jest postaci
+
+$$
+\hat{p}(\mathbf{X}) = \frac{X}{n} = \overline{X}.
+$$
+
+Na jego podstawie konstruujemy funkcję asymptotycznie centralną
+
+$$
+Q(\mathbf{X}, p) = \sqrt{n}\frac{\overline{X} - p}{\sqrt{p(1 - p)}} \xrightarrow[n \to \infty]{d} \mathcal{N}(0, 1).
+$$
+
+Z powyższego faktu wynika, że
+
+$$
+\lim_{n \to \infty}\mathbb{P}\left(z(\alpha/2) \leq Q(\mathbf{X}, p) \leq z(1 - \alpha/2)\right) = 1 - \alpha.
+$$
+
+Niech $z_\alpha = z(1 - \alpha/2) = -z(\alpha/2)$. Otrzymujemy nierówność
+
+$$
+\begin{aligned}
+-z_\alpha \leq \sqrt{n}\frac{\overline{X} - p}{\sqrt{p(1 - p)}} \leq z_\alpha 
+&\Leftrightarrow \left\lvert\sqrt{n}\frac{\overline{X} - p}{\sqrt{p(1 - p)}}\right\rvert \leq z_\alpha \\[6pt]
+&\Leftrightarrow n\frac{\left(\overline{X} - p\right)^2}{p(1 - p)} \leq z_\alpha^2 \\[6pt]
+&\Leftrightarrow n\left(p^2 - 2p\overline{X} + \overline{X}^2\right) \leq z_\alpha^2p(1 - p) \\[6pt]
+&\Leftrightarrow \left(n + z_\alpha^2\right)p^2 - \left(2n\overline{X} + z_\alpha^2\right)p + n\overline{X}^2 \leq 0.
+\end{aligned}
+$$
+
+Wyznaczamy deltę względem parametru $p$:
+
+$$
+\begin{aligned}
+\Delta &= \left(2n\overline{X} + z_\alpha^2\right)^2 - 4\left(n + z_\alpha^2\right)n\overline{X}^2 \\
+&= 4n^2\overline{X}^2 + z_\alpha^4 + 4n\overline{X}z_\alpha^2 - 4n^2\overline{X}^2 - 4n\overline{X}^2z_\alpha^2 \\
+&= z_\alpha^2\left(z_\alpha^2 + 4n\overline{X} - 4n\overline{X}^2\right) = z_\alpha^2\left(z_\alpha^2 + 4n\overline{X}(1 - \overline{X})\right),
+\end{aligned}
+$$
+
+skąd otrzymujemy dolny oraz górny kraniec przedziału ufności Wilsona:
+
+$$
+\begin{aligned}
+T_{L,U}^W &= \frac{2n\overline{X} + z_\alpha^2 \mp z_\alpha\sqrt{z_\alpha^2 + 4n\overline{X}(1 - \overline{X})}}{2\left(n + z_\alpha^2\right)} \\[6pt]
+&= \frac{2\overline{X} + c_\alpha^2 \mp c_\alpha\sqrt{c_\alpha^2 + 4\overline{X}(1 - \overline{X})}}{2\left(1 + c_\alpha^2\right)}, \quad c_\alpha = \frac{z_\alpha}{\sqrt{n}}
+\end{aligned}
+$$
+
+Konstrukcja przedziału ufności Walda również opiera się na funkcji asymptotycznie centralnej, jednak w tym przypadku nieznany parametr $p$ w mianowniku zastępuje się jego estymatorem największej wiarogodności $\overline{X}$:
+
+$$
+Q(\mathbf{X}, p) = \sqrt{n}\frac{\overline{X} - p}{\sqrt{\overline{X}(1 - \overline{X})}} \xrightarrow[n \to \infty]{d} \mathcal{N}(0, 1).
+$$
+
+Podobnie jak wcześniej, dla $z_\alpha = z(1 - \alpha/2) = -z(\alpha/2)$ otrzymujemy
+
+$$
+\begin{aligned}
+-z_\alpha \leq \sqrt{n}\frac{\overline{X} - p}{\sqrt{\overline{X}(1 - \overline{X})}} \leq z_\alpha 
+&\Leftrightarrow -z_\alpha\sqrt{\frac{\overline{X}(1 - \overline{X})}{n}} \leq \overline{X} - p \leq z_\alpha\sqrt{\frac{\overline{X}(1 - \overline{X})}{n}} \\[6pt]
+&\Leftrightarrow T_L = \overline{X} - z_\alpha\sqrt{\frac{\overline{X}(1 - \overline{X})}{n}} \leq p \leq \overline{X} + z_\alpha\sqrt{\frac{\overline{X}(1 - \overline{X})}{n}} = T_U.
+\end{aligned}
+$$
+
+Realizację przedziału ufności wyznaczono dla zmiennej \textit{breast}, przyjmując jako sukces wystąpienie nowotworu w prawej piersi (\textit{right}), przy użyciu konstrukcji Wilsona. Wybór tej metody wynika z jej najlepszych własności empirycznych: przedział Cloppera-Pearsona jest zbyt konserwatywny, natomiast przedział Walda słabo radzi sobie przy małych licznościach próby oraz dla prawdopodobieństw bliskich 0 lub 1. Własności te potwierdzono empirycznie za pomocą symulacji Monte Carlo:
+
+```{r przedzialy_symulacja, echo=TRUE}
+simulation <- function(method, ns=c(30, 50, 100, 500),
+                       ps=c(0.1, 0.5, 0.9), M=1e4){
+  m1 <- matrix(0, length(ns), length(ps))
+  rownames(m1) <- paste0(ns)
+  colnames(m1) <- paste0(ps)
+  m2 <- m1
+  for(i in seq_along(ns)){
+    n <- ns[i]
+    for(j in seq_along(ps)){
+      p <- ps[j]
+      sample <- rbinom(M, n, p)
+      interval <- binom.confint(sample, n, 0.95, method)
+      lower <- interval$lower
+      upper <- interval$upper
+      m1[i, j] <- mean(upper - lower)
+      m2[i, j] <- mean((lower<=p)&(p<=upper))
+    }
+  }
+  return(list(length=m1, coverage=m2))
+}
+
+# method = "exact" - Clopper-Pearson
+# method = "wilson" - Wilson
+# method = asymptotic" - Wald
+```
+
+```{r wilson_chunk}
+x <- sum(cancer$breast == "right")
+n <- nrow(cancer)
+p_hat <- x/n
+
+wilson <- binom.confint(x, n, 0.95, "wilson")
+TL <- wilson$lower
+TU <- wilson$upper
+
+df <- data.frame(x, n, p_hat, TL, TU, TU - TL)
+kable(df,
+      col.names = c("$x$", "$n$", "$\\hat{p}$", "$T_L$", "$T_U$", "Długość"),
+      booktabs = TRUE,
+      escape = FALSE,
+      digits = 4,
+      caption = "\\label{tab:wilson}Realizacja przedziału ufności Wilsona na poziomie ufności 95% dla prawdopodobieństwa wystąpienia nowotworu w prawej piersi (\\textit{breast = right})")
+```
+
+Z \hyperref[tab:wilson]{Tabeli \ref*{tab:wilson}.} można odczytać, że realizacja przedziału ufności Wilsona, na poziomie ufności 0.95, dla prawdopodobieństwa wystąpienia nowotworu w prawej piersi przyjęła postać `r paste0("[", round(TL, 4), ";", round(TU, 4), "]")` przy długości równej `r round(TU - TL, 4)`. Przedział ten pokrywa wartości $\hat{p}=`r round(p_hat, 4)`$ oraz 0.5, co oznacza brak podstaw do stwierdzenia istotnej różnicy w częstości występowania guza w lewej bądź prawej piersi.
 
 \newpage
 
@@ -261,7 +585,7 @@ kable(df,
 
 \hyperref[tab:simpson_podzial]{Tabela \ref*{tab:simpson_podzial}.} wskazuje na to, że między trójką wybranych zmiennych nie zachodzi paradoks Simpsona. Po uwzględnieniu informacji o radioterapii prawdopodobieństwa warunkowe nie zmieniły relacji między sobą.
 
-Dodatkowo zbadano niezależność między zmiennymi *class* i *node_caps*, zarówno z dodatkową zmienną *irradiat*, jak i bez. Jako poziom istotności przyjęto $\alpha=0,05$.
+Dodatkowo zbadano niezależność między zmiennymi *class* i *node_caps*, zarówno z dodatkową zmienną *irradiat*, jak i bez. Jako poziom istotności przyjęto $\alpha=0.05$.
 
 ```{r niezaleznosc_warunkowa_chunk}
 rows <- c("Cała próba", "\\textit{iradiat}=no", "\\textit{iradiat}=yes")
@@ -275,6 +599,7 @@ table <- data.frame(rows, p_value, H0)
 kable(table,
       col.names = c("Warstwa", "\\textit{p}-value", "Hipoteza zerowa"),
       booktabs = TRUE,
+      digits = 4,
       caption = "\\label{tab:niezaleznosc_warunkowa}Wyniki weryfikacji hipotez dla modelu log-liniowego [1 2 3]")
 ```
 
@@ -339,7 +664,7 @@ a) zmienne są wzajemnie niezależne,
 b) zmienna 1 jest niezależna od zmiennych 2 i 3, ale zmienne 2 i 3 są zależne,
 c) zmienna 1 jest warunkowo niezależna od zmiennej 2, pod warunkiem zmiennej 3.
 
-Formalnie, badamy hipotezę zerową $H_0: \mathcal{M}=\mathcal{M}^0$ przeciwko hipotezie alternatywnej\newline$H_1: \mathcal{M}=\mathcal{M}^1 \ \wedge \ \mathcal{M}\neq\mathcal{M}^0$, gdzie $\mathcal{M}^1$ jest nadmodelem $\mathcal{M}^0$. Ważną informacją na temat tego typu testów jest fakt, że brak podstaw do odrzucenia hipotezy zerowej nie oznacza, że model $\mathcal{M}^0$ najlepiej opisuje nasze dane oraz występujące w nich zależności. Mówi nam to jedynie, że nadmodel z hipotezy alternatywnej jest od niego pod tym względem gorszy. Dlatego w każdym podpunkcie testy przeprowadzimy dla wszystkich możliwych nadmodeli oraz podamy wspólną dla nich interpretację wyników. Jako poziom istotności przyjęto $\alpha=0,05$.
+Formalnie, badamy hipotezę zerową $H_0: \mathcal{M}=\mathcal{M}^0$ przeciwko hipotezie alternatywnej\newline$H_1: \mathcal{M}=\mathcal{M}^1 \ \wedge \ \mathcal{M}\neq\mathcal{M}^0$, gdzie $\mathcal{M}^1$ jest nadmodelem $\mathcal{M}^0$. Ważną informacją na temat tego typu testów jest fakt, że brak podstaw do odrzucenia hipotezy zerowej nie oznacza, że model $\mathcal{M}^0$ najlepiej opisuje nasze dane oraz występujące w nich zależności. Mówi nam to jedynie, że nadmodel z hipotezy alternatywnej jest od niego pod tym względem gorszy. Dlatego w każdym podpunkcie testy przeprowadzimy dla wszystkich możliwych nadmodeli oraz podamy wspólną dla nich interpretację wyników. Jako poziom istotności przyjęto $\alpha=0.05$.
 
 Oznaczmy przez $G^2\left(\mathcal{M}^0\right)$ statystykę testową w asymptotycznym teście ilorazu wiarogodności do weryfikacji hipotez
 
@@ -399,6 +724,7 @@ table <- data.frame(model, p_values, H0)
 kable(table,
       col.names = c("Model", "\\textit{p}-value", "Hipoteza zerowa"),
       booktabs = TRUE,
+      digits = 4,
       caption = "\\label{tab:zmienne_niezalezne}Wyniki weryfikacji hipotez dla modelu log-liniowego [1 2 3]")
 ```
 
@@ -429,6 +755,7 @@ kable(table,
       col.names = c("Model", "\\textit{p}-value", "Hipoteza zerowa"),
       booktabs = TRUE,
       escape = FALSE,
+      digits = 4,
       caption = "\\label{tab:2_3_zalezne}Wyniki weryfikacji hipotez dla modelu log-liniowego [1 23]")
 ```
 
@@ -457,6 +784,7 @@ kable(table,
       col.names = c("Model", "\\textit{p}-value", "Hipoteza zerowa"),
       booktabs = TRUE,
       escape = FALSE,
+      digits = 4,
       caption = "\\label{tab:1_2_warunkowo}Wyniki weryfikacji hipotez dla modelu log-liniowego [13 23]")
 ```
 
@@ -512,7 +840,7 @@ $$
 l_{ijk} = \lambda + \lambda_j^{(2)} + \lambda_k^{(3)} + \lambda_{jk}^{(23)},
 $$
 
-gdzie $i\in\{1,2\}$, $j\in\{1,2,3\}$, $k  \in\{1,2\}$. Wynik ten potwierdza nasze przypuszczenia z sekcji \ref{l5z3}.
+gdzie $i\in\{1,2\}$, $j\in\{1,2,3\}$, $k  \in\{1,2\}$. Wynik ten potwierdza nasze przypuszczenia z \hyperref[l5z3]{Sekcji \ref*{l5z3}}.
 
 ```{r loglin_parametry_chunk}
 params <- unname(c(coef(model.AIC)))
@@ -545,6 +873,7 @@ kable(params,
       row.names = FALSE,
       escape = FALSE,
       booktabs = TRUE,
+      digits = 4,
       caption = "\\label{tab:loglin_parametry}Oszacowania parametrów")
 ```
 
@@ -564,6 +893,7 @@ kable(wyniki,
       escape = FALSE,
       booktabs = TRUE,
       row.names = FALSE,
+      digits = 4,
       caption = "\\label{tab:licznosci_oszacowania}Oszacowane parametry")
 ```
 
@@ -590,6 +920,7 @@ kable(df,
       col.names = c("AIC", "BIC"),
       booktabs = TRUE,
       row.names = TRUE,
+      digits = 4,
       caption = "\\label{tab:IC_wartosci}Wartości kryteriów informacyjnych")
 ```
 
@@ -630,6 +961,7 @@ $$
 Współczynnik ten nazywamy współczynnikiem $\tau$ Goodmana i Kruskala, lub w skrócie - współczynnikiem $\tau$. Jest on dobrze określony wtedy i tylko wtedy, gdy zmienna $W_2$ jest niezdegenerowana.
 
 Współczynnik ten posiada następujące własności:
+
 \begin{itemize}
 \item $0 \leq \tau \leq 1$, \\
 \item $\tau = 0 \Leftrightarrow W_1 \perp W_2$, \\
@@ -694,6 +1026,7 @@ $$
 $$
 
 Do najważniejszych własności korelacji odległości należą:
+
 \begin{itemize}
 \item $\text{dCor}\left(\mathbf{X},\mathbf{Y}\right) = 0 \Leftrightarrow \mathbf{X} \perp \mathbf{Y}$, \\
 \item wykrywanie nieliniowych powiązań.
@@ -729,9 +1062,9 @@ dCor_est <- function(t){
 
 ## Zadanie 3
 
-W tym zadaniu należało wybrać dwie zmienne z analizowanego zbioru danych i obliczyć wartości odpowiednich miar współzmienności tych zmiennych. Ich opis oraz implementacja znajdują się w sekcjach \ref{l6z1} oraz \ref{l6z2}.
+W tym zadaniu należało wybrać dwie zmienne z analizowanego zbioru danych i obliczyć wartości odpowiednich miar współzmienności tych zmiennych. Ich opis oraz implementacja znajdują się w \hyperref[l6z1]{Sekcji \ref*{l6z1}} oraz \hyperref[l6z2]{Sekcji \ref*{l6z2}}.
 
-Wyznaczenie miar współzmienności dokonano o zmienne **breast** oraz **breast_quad**. W przypadku $\tilde{\tau}$ wyznaczono wartości odpowiadające przyjęciu jako zmiennej zależnej **breast**, **breast_quad** oraz ich średnią. Dodatkowo, dokonano porównania wartości funkcji `tau_est` (sekcja \ref{l6z1}) z wartością funkcji wbudowanej `GoodmanKraskalTau` z pakietu `DescTools`.
+Wyznaczenie miar współzmienności dokonano o zmienne **breast** oraz **breast_quad**. W przypadku $\tilde{\tau}$ wyznaczono wartości odpowiadające przyjęciu jako zmiennej zależnej **breast**, **breast_quad** oraz ich średnią. Dodatkowo, dokonano porównania wartości funkcji `tau_est` (\hyperref[l6z1]{Sekcja \ref*{l6z1}}) z wartością funkcji wbudowanej `GoodmanKraskalTau` z pakietu `DescTools`.
 
 \newpage
 
