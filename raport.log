@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.27 (TeX Live 2025) (preloaded format=pdflatex 2025.8.1)  30 NOV 2026 21:27
+This is pdfTeX, Version 3.141592653-2.6-1.40.27 (TeX Live 2025) (preloaded format=pdflatex 2025.8.1)  2 DEC 2026 21:47
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -761,16 +761,16 @@ File: mt-msb.cfg 2005/06/01 v1.0 microtype config. file: AMS symbols (b) (RS)
 \openout5 = `raport.lof'.
 
 (./raport.lot
-Underfull \hbox (badness 10000) in paragraph at lines 10--10
+
+[2
+
+]
+Underfull \hbox (badness 10000) in paragraph at lines 11--11
  [][] [][]\T1/lmr/m/n/12 (+20) \label{tab:simpson_ogolnie}Rozkªad zmien-nej \te
 -xtit{class} wzgl¦-dem 
  []
 
-
-
-[2
-
-])
+)
 \tf@lot=\write6
 \openout6 = `raport.lot'.
 
@@ -805,7 +805,7 @@ File: ts1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 [4{/usr/local/texlive/2025/texmf-dist/fonts/enc/dvips/lm/lm-ts1.enc}]
 
 [5]
-<raport_files/figure-latex/class_slupki_chunk-1.pdf, id=144, 424.58624pt x 241.
+<raport_files/figure-latex/class_slupki_chunk-1.pdf, id=151, 424.58624pt x 241.
 90375pt>
 File: raport_files/figure-latex/class_slupki_chunk-1.pdf Graphic file (type pdf
 )
@@ -816,14 +816,14 @@ ed on input line 460.
 
 
 [6 <./raport_files/figure-latex/class_slupki_chunk-1.pdf>]
-<raport_files/figure-latex/inv_slupki_chunk-1.pdf, id=180, 424.58624pt x 242.90
+<raport_files/figure-latex/inv_slupki_chunk-1.pdf, id=187, 424.58624pt x 242.90
 75pt>
 File: raport_files/figure-latex/inv_slupki_chunk-1.pdf Graphic file (type pdf)
 <use raport_files/figure-latex/inv_slupki_chunk-1.pdf>
 Package pdftex.def Info: raport_files/figure-latex/inv_slupki_chunk-1.pdf  used
  on input line 496.
 (pdftex.def)             Requested size: 424.5852pt x 242.90689pt.
-<raport_files/figure-latex/deg_slupki_chunk-1.pdf, id=183, 424.58624pt x 241.90
+<raport_files/figure-latex/deg_slupki_chunk-1.pdf, id=190, 424.58624pt x 241.90
 375pt>
 File: raport_files/figure-latex/deg_slupki_chunk-1.pdf Graphic file (type pdf)
 <use raport_files/figure-latex/deg_slupki_chunk-1.pdf>
@@ -833,7 +833,7 @@ Package pdftex.def Info: raport_files/figure-latex/deg_slupki_chunk-1.pdf  used
 
 
 [7 <./raport_files/figure-latex/inv_slupki_chunk-1.pdf>]
-<raport_files/figure-latex/class_nodes_chunk-1.pdf, id=213, 417.56pt x 238.8925
+<raport_files/figure-latex/class_nodes_chunk-1.pdf, id=220, 417.56pt x 238.8925
 pt>
 File: raport_files/figure-latex/class_nodes_chunk-1.pdf Graphic file (type pdf)
 
@@ -841,7 +841,7 @@ File: raport_files/figure-latex/class_nodes_chunk-1.pdf Graphic file (type pdf)
 Package pdftex.def Info: raport_files/figure-latex/class_nodes_chunk-1.pdf  use
 d on input line 540.
 (pdftex.def)             Requested size: 417.55896pt x 238.8919pt.
-<raport_files/figure-latex/class_deg_chunk-1.pdf, id=215, 417.56pt x 238.8925pt
+<raport_files/figure-latex/class_deg_chunk-1.pdf, id=222, 417.56pt x 238.8925pt
 >
 File: raport_files/figure-latex/class_deg_chunk-1.pdf Graphic file (type pdf)
 <use raport_files/figure-latex/class_deg_chunk-1.pdf>
@@ -856,7 +856,7 @@ latex/class_nodes_chunk-1.pdf
 pdfTeX warning: pdflatex (file ./raport_files/figure-latex/class_nodes_chunk-1.
 pdf): PDF inclusion: multiple pdfs with page group included in a single page
 >]
-<raport_files/figure-latex/deg_nodes_chunk-1.pdf, id=262, 417.56pt x 238.8925pt
+<raport_files/figure-latex/deg_nodes_chunk-1.pdf, id=269, 417.56pt x 238.8925pt
 >
 File: raport_files/figure-latex/deg_nodes_chunk-1.pdf Graphic file (type pdf)
 <use raport_files/figure-latex/deg_nodes_chunk-1.pdf>
@@ -897,40 +897,53 @@ LaTeX Font Info:    Font shape `T1/lmtt/bx/n' in size <12> not available
 [17]
 
 [18]
+Overfull \hbox (11.69252pt too wide) detected at line 1218
+[][]
+ []
+
+
+LaTeX Warning: Hyper reference `tab:breastclass' on page 19 undefined on input 
+line 1221.
+
+
+LaTeX Warning: Reference `tab:breast_class' on page 19 undefined on input line 
+1221.
+
+
 
 [19]
 
-LaTeX Warning: Hyper reference `tab:simpson_ogolnie' on page 20 undefined on in
-put line 1196.
-
-
-LaTeX Warning: Reference `tab:simpson_ogolnie' on page 20 undefined on input li
-ne 1196.
-
-
-LaTeX Warning: Hyper reference `tab:simpson_podzial' on page 20 undefined on in
-put line 1214.
-
-
-LaTeX Warning: Reference `tab:simpson_podzial' on page 20 undefined on input li
-ne 1214.
-
-
-
 [20]
+
+LaTeX Warning: Hyper reference `tab:simpson_ogolnie' on page 21 undefined on in
+put line 1285.
+
+
+LaTeX Warning: Reference `tab:simpson_ogolnie' on page 21 undefined on input li
+ne 1285.
+
+
+LaTeX Warning: Hyper reference `tab:simpson_podzial' on page 21 undefined on in
+put line 1303.
+
+
+LaTeX Warning: Reference `tab:simpson_podzial' on page 21 undefined on input li
+ne 1303.
+
+
 
 [21]
 
-LaTeX Warning: Hyper reference `tab:interpretacja_modeli' on page 22 undefined 
-on input line 1314.
-
-
-LaTeX Warning: Reference `tab:interpretacja_modeli' on page 22 undefined on inp
-ut line 1314.
-
-
-
 [22]
+
+LaTeX Warning: Hyper reference `tab:interpretacja_modeli' on page 23 undefined 
+on input line 1403.
+
+
+LaTeX Warning: Reference `tab:interpretacja_modeli' on page 23 undefined on inp
+ut line 1403.
+
+
 
 [23]
 
@@ -943,38 +956,40 @@ ut line 1314.
 [27]
 
 [28]
-Underfull \hbox (badness 10000) in paragraph at lines 1759--1760
-
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 1760--1761
-
- []
-
-
 
 [29]
-Underfull \hbox (badness 10000) in paragraph at lines 1858--1859
+Underfull \hbox (badness 10000) in paragraph at lines 1848--1849
+
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 1849--1850
 
  []
 
 
 
 [30]
+Underfull \hbox (badness 10000) in paragraph at lines 1947--1948
+
+ []
+
+
 
 [31]
 
-LaTeX Warning: Hyper reference `tab:breast_quad' on page 32 undefined on input 
-line 1931.
+[32]
+
+LaTeX Warning: Hyper reference `tab:breast_quad' on page 33 undefined on input 
+line 2020.
 
 
-LaTeX Warning: Reference `tab:breast_quad' on page 32 undefined on input line 1
-931.
+LaTeX Warning: Reference `tab:breast_quad' on page 33 undefined on input line 2
+020.
 
 
 
-[32] (./raport.aux)
+[33] (./raport.aux)
  ***********
 LaTeX2e <2024-11-01> patch level 2
 L3 programming layer <2025-01-18>
@@ -984,11 +999,11 @@ LaTeX Warning: There were undefined references.
 
  ) 
 Here is how much of TeX's memory you used:
- 17950 strings out of 473190
- 290451 string characters out of 5715801
- 748700 words of memory out of 5000000
- 40508 multiletter control sequences out of 15000+600000
- 671865 words of font info for 222 fonts, out of 8000000 for 9000
+ 17966 strings out of 473190
+ 290631 string characters out of 5715801
+ 748863 words of memory out of 5000000
+ 40516 multiletter control sequences out of 15000+600000
+ 672039 words of font info for 224 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  69i,14n,79p,1479b,625s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/local/texlive/2025/texmf-dist/fonts/type1/public/lm/lmbx12.pfb></usr/lo
@@ -1011,10 +1026,10 @@ f-dist/fonts/type1/public/lm/lmtk10.pfb></usr/local/texlive/2025/texmf-dist/fon
 ts/type1/public/lm/lmtt12.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/p
 ublic/lm/lmtti10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/ams
 fonts/symbols/msbm10.pfb>
-Output written on raport.pdf (32 pages, 567442 bytes).
+Output written on raport.pdf (33 pages, 572463 bytes).
 PDF statistics:
- 623 PDF objects out of 1000 (max. 8388607)
- 494 compressed objects within 5 object streams
- 96 named destinations out of 1000 (max. 500000)
- 61623 words of extra memory for PDF output out of 61914 (max. 10000000)
+ 642 PDF objects out of 1000 (max. 8388607)
+ 511 compressed objects within 6 object streams
+ 100 named destinations out of 1000 (max. 500000)
+ 61639 words of extra memory for PDF output out of 61914 (max. 10000000)
 

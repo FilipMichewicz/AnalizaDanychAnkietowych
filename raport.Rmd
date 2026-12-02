@@ -769,6 +769,110 @@ W przypadku obu sposobów wyznaczenia testu, stwierdzono statystycznie istotną 
 
 # Lista 4
 
+Lista czwarta dotyczy testowania niezależności zmiennych jakościowych z wykorzystaniem testu ilorazu wiarogodności oraz statystyk Cressie’a-Reada.
+
+## Zadanie 1
+
+Zadanie pierwsze polega na zdefiniowaniu funkcji, która na podstawie dwuwymiarowej tabeli kontyngencji oraz wybranej wartości parametru $\lambda$ oblicza statystykę testową $I^{\lambda}$ z rodziny statystyk Cressie’a-Reada oraz odpowiadającą jej wartość krytyczną.
+
+Niech $N=(n_{ij})$ oznacza macierz liczebności z dwuwymiarowej tabeli kontyngencji typu $R\times C$, gdzie $R$ oznacza liczbę wierszy, a $C$ liczbę kolumn. Element $n_{ij}$ oznacza liczebność w $i$-tym wierszu i $j$-tej kolumnie tabeli. Sumy liczebności wierszy i kolumn oznaczamy odpowiednio przez $n_{i+}$ oraz $n_{+j}$, natomiast całkowitą liczebność próby przez $n_{++}$.
+
+W przypadku testowania hipotezy o niezależności zmiennych oczekiwane liczebności w komórkach tabeli wyznaczamy ze wzoru:
+
+$$
+E_{ij}=\frac{n_{i+}n_{+j}}{n_{++}}.
+$$
+
+Statystykę Cressie'a-Reada dla tabeli kontyngencji obliczamy następnie ze wzoru:
+
+$$
+I^\lambda=\frac{2}{\lambda(\lambda+1)}
+\sum_{i=1}^{R}\sum_{j=1}^{C}
+n_{ij}\left[
+\left(\frac{n_{ij}}{E_{ij}}\right)^\lambda-1
+\right].
+$$
+
+Przy założeniu prawdziwości hipotezy o niezależności statystyka ma asymptotycznie rozkład chi-kwadrat z $(R-1)(C-1)$ stopniami swobody. Wartość krytyczną dla poziomu istotności $\alpha$ wyznaczamy zatem jako:
+
+$$
+\chi^2_{(R-1)(C-1)}(1-\alpha).
+$$
+
+W celu przeprowadzenia obliczeń potrzebnych w zadaniu 2, zaimplementowano w pakiecie R własną funkcję obliczającą statystykę testową z rodziny Cressie’a-Reada oraz odpowiadającą jej wartość krytyczną. Funkcja zostanie wykorzystana w dalszej części analizy do przeprowadzenia testu niezależności zmiennych.
+
+```{r funkcja_tab-kontyngencji}
+test_cressie_read <- function(tabela, lambda = 2/3, alpha = 0.05) {
+
+  R <- nrow(tabela)
+  C <- ncol(tabela)
+  n <- sum(tabela)
+
+  E <- outer(rowSums(tabela), colSums(tabela)) / n
+
+  if (lambda == 0) {
+    indeks <- tabela > 0
+    I_lambda <- 2 * sum(tabela[indeks] * log(tabela[indeks] / E[indeks]))
+
+  } else if (lambda == -1) {
+    I_lambda <- 2 * sum(E * log(E / tabela))
+
+  } else {
+    I_lambda <- 2 / (lambda * (lambda + 1)) *
+      sum(tabela * ((tabela / E)^lambda - 1))
+  }
+
+  df <- (R - 1) * (C - 1) # liczba stopni swobody
+
+  wartosc_krytyczna <- qchisq(1 - alpha, df = df)
+
+  return(data.frame(
+    Lambda = lambda,
+    Statystyka_I = round(I_lambda, 4),
+    Stopnie_swobody = df,
+    Wartosc_krytyczna = round(wartosc_krytyczna, 4)
+  ))
+}
+```
+
+## Zadanie 2
+
+W zadaniu zweryfikowano hipotezę o niezależności wystąpienia nawrotu choroby od strony występowania nowotworu piersi. W tym celu wykorzystano dwuwymiarową tabelę kontyngencji, uwzględniającą zmienne `breast` oraz `class`, a następnie przeprowadzono test niezależności z wykorzystaniem statystyki Cressie’a-Reada dla $\lambda=\frac{2}{3}$.
+
+Weryfikacji poddano następujące hipotezy:
+
+$$
+\begin{aligned}
+H_0 &: \text{Wystąpienie nawrotu choroby jest niezależne od strony występowania nowotworu piersi},\\
+H_1 &: \text{Wystąpienie nawrotu choroby nie jest niezależne od strony występowania nowotworu piersi}.
+\end{aligned}
+$$
+
+Rozkład liczebności przedstawiono w tabeli \hyperref[tab:breastclass]{Tabeli \ref*{tab:breast_class}}.
+
+```{r tabela-CR}
+tabela <- table(cancer$breast, cancer$class)
+rownames(tabela) <- c("Lewa pierś", "Prawa pierś")
+kable(
+  tabela,
+  col.names = c("Brak nawrotu", "Nawrót"),
+  booktabs = TRUE,
+  caption = "\\label{tab:breastclass}Tabela kontyngencji: strona występowania nowotworu a nawrót choroby"
+) %>%
+  kable_styling(
+    full_width = FALSE,
+    position = "center"
+  )
+```
+```{r pval-CR}
+wynik.CR <- test_cressie_read(tabela, lambda = 2/3, alpha = 0.05)
+```
+
+Statystyka testowa przy założeniu hipotezy $H_0$ wynosi `r wynik.CR$Statystyka_I`, natomiast wartość krytyczna wynosi `r wynik.CR$Wartosc_krytyczna`. Stąd na poziomie istotności $\alpha=0.05$ nie mamy podstaw do odrzucenia hipotezy o niezależności nawrotu choroby od strony występowania nowotworu piersi. 
+
+Otrzymane wyniki wskazują, że w badanej próbie nie zaobserwowano statystycznie istotnej zależności między analizowanymi zmiennymi.
+
+
 \newpage
 
 # Lista 5
