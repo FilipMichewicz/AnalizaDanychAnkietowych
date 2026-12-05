@@ -50,7 +50,7 @@ theme_set(
 ```
 
 ```{r przygotowanie_danych}
-cancer <- read.table("Dane/breast-cancer.data", sep=",", na.strings="?")
+cancer <- read.table("../Dane/breast-cancer.data", sep=",", na.strings="?")
 colnames(cancer) <- c("class",
                   "age",
                   "menopause",
@@ -106,7 +106,7 @@ W raporcie wykorzystywane są dane *breast-cancer*, które dotyczą pacjentek z 
 
 Analizowany zbiór danych *breast-cancer* pochodzi z repozytorium UCI Machine Learning Repository\footnote{\url{https://archive.ics.uci.edu/dataset/14/breast+cancer}}. Dane kliniczne zostały zebrane przez lekarzy Matjaza Zwittera oraz Milana Soklica w Instytucie Onkologii Uniwersyteckiego Centrum Medycznego w Lublanie, Jugosławia (ang. *University Medical Centre, Institute of Oncology, Ljubljana, Yugoslavia*), którym należą się podziękowania za udostępnienie materiału badawczego. Zbiór został przekazany do publicznego repozytorium przez Ming Tana i Jeffa Schlimmera 11 lipca 1988 roku.
 
-Zbiór danych *breast-cancer* zawiera **`r nrow(cancer)`** wierszy oraz **`r ncol(cancer)`** cech. Liczba brakujących cech wynosi **`r sum(is.na(cancer))`** i przypada ona na **`r sum(na.patients)`** pacjentek. Jako iż ta liczba stanowi mniej niż **5%** wszystkich danych\newline(ok. **`r round(sum(na.patients)/nrow(cancer)*100, 2)`%**), usuwamy o nich informacje.
+Zbiór danych *breast-cancer* zawiera **`r nrow(cancer)`** wierszy oraz **`r ncol(cancer)`** cech. Liczba brakujących cech wynosi **`r sum(is.na(cancer))`** i przypada ona na **`r sum(na.patients)`** pacjentek. Jako iż ta liczba stanowi mniej niż **5%** wszystkich danych\newline(ok. **`r round(sum(na.patients)/nrow(cancer)*100, 2)`%**), usuwamy informacje o nich.
 
 Znaczenie poszczególnych cech oraz ich typ przedstawiono w \hyperref[tab:opis_danych]{Tabeli \ref*{tab:opis_danych}.} Dodatkowo, w \hyperref[tab:licznosci]{Tabeli \ref*{tab:licznosci}.} znajduje się rozkład liczności poziomów poszczególnych zmiennych.
 
@@ -175,7 +175,7 @@ kable(df,
 
 # Lista 2
 
-Lista druga skupia się wizualizacji rozkładów zmiennych jakościowych oraz konstrukcji przedziałów ufności dla parametru $p$ rozkładu dwumianowego.
+Lista druga skupia się na wizualizacji rozkładów zmiennych jakościowych oraz konstrukcji przedziałów ufności dla parametru $p$ rozkładu dwumianowego.
 
 ## Zadanie 1
 
@@ -273,7 +273,7 @@ kable(df_deg[, -4],
       caption = "\\label{tab:deg_licznosc}Rozkład liczności i częstości poziomów zmiennej \\textit{deg\\_malig}")
 ```
 
-Według \hyperref[tab:deg_licznosc]{Tabeli \ref*{tab:deg_licznosc}.} (oraz \hyperref[fig:deg_slupki]{Wykresu \ref*{fig:deg_slupki}.}) większość pacjentek ma złośliwość guza na poziomie drugim, potem trzecim, i na sam koniec pierwszym. Jednakże w porównaniu do porzednich tabel te różnice są dużo mniejsze.
+Według \hyperref[tab:deg_licznosc]{Tabeli \ref*{tab:deg_licznosc}.} (oraz \hyperref[fig:deg_slupki]{Wykresu \ref*{fig:deg_slupki}.}) większość pacjentek ma złośliwość guza na poziomie drugim, potem trzecim, i na sam koniec pierwszym. Jednakże w porównaniu do poprzednich tabel te różnice są dużo mniejsze.
 
 ```{r deg_slupki_chunk, fig.cap="\\label{fig:deg_slupki} Rozkład poziomów zmiennej \\textit{deg\\_malig}"}
 ggplot(df_deg, aes(x = poziom, y = licznosc, fill = poziom)) +
@@ -303,7 +303,7 @@ ggplot(cancer, aes(
   theme_minimal()
 ```
 
-\hyperref[fig:class_nodes]{Wykres \ref*{fig:class_nodes}.} pokazuje wyraźną zależność między statusem nawroty choroby a liczbą zainfekowanych węzłów chłonnych. W grupie bez nawrotu dominuje przedział 0-2, podczas gdy wśród pacjentek z nawrotem stanowi on tylko około połowy przypadku, a rośnie udział przedziałów od 3-5 wzwyż.
+\hyperref[fig:class_nodes]{Wykres \ref*{fig:class_nodes}.} pokazuje wyraźną zależność między statusem nawrotu choroby a liczbą zainfekowanych węzłów chłonnych. W grupie bez nawrotu dominuje przedział 0-2, podczas gdy wśród pacjentek z nawrotem stanowi on tylko około połowy przypadku, a rośnie udział przedziałów od 3-5 wzwyż.
 
 ```{r class_deg_chunk, fig.cap="\\label{fig:class_deg} Wykres mozaikowy dla zmiennych \\textit{class} oraz \\textit{deg\\_malig}"}
 ggplot(cancer, aes(
@@ -333,7 +333,7 @@ ggplot(cancer, aes(
   theme_minimal()
 ```
 
-\hyperref[fig:deg_nodes]{Wykresu \ref*{fig:deg_nodes}.} pokazuje monotoniczny związek między złośliwością nowotworu a liczbą zainfekowanych węzłów chłonnych. W każdym przypadku większość stanowi przedział 0-2, jednak wraz ze wzrostem złośliwości jego udział maleje. Jednocześnie rośnie liczba pacjentek w przedziale 3-5 i wzwyż.
+\hyperref[fig:deg_nodes]{Wykres \ref*{fig:deg_nodes}.} pokazuje monotoniczny związek między złośliwością nowotworu a liczbą zainfekowanych węzłów chłonnych. W każdym przypadku większość stanowi przedział 0-2, jednak wraz ze wzrostem złośliwości jego udział maleje. Jednocześnie rośnie liczba pacjentek w przedziale 3-5 i wzwyż.
 
 ## Zadanie 2
 
@@ -346,7 +346,7 @@ W zadaniu drugim dla wybranej zmiennej binarnej wyznaczono realizację przedzia�
 \end{itemize}
 \medskip
 
-Przedział ufności jest przedziałem dokładnym w tym sensie, że dla dowolnego $p \in (0; 1)$ oraz dowolnej liczności próby $n$ rzeczywiste prawdopodobieństwo pokrycia jest nie mniejsze niż założony poziom ufności $1 - \alpha$. Dla każdego $p \in [0; 1]$ oraz $\alpha \in (0; 1)$ zdefiniujmy zbiór $R_\alpha(p) = \underline{R}_\alpha(p) \cup \overline{R}_\alpha(p)$, gdzie:
+Przedział ufności Cloppera-Pearsona jest przedziałem dokładnym w tym sensie, że dla dowolnego $p \in (0; 1)$ oraz dowolnej liczności próby $n$ rzeczywiste prawdopodobieństwo pokrycia jest nie mniejsze niż założony poziom ufności $1 - \alpha$. Dla każdego $p \in [0; 1]$ oraz $\alpha \in (0; 1)$ zdefiniujmy zbiór $R_\alpha(p) = \underline{R}_\alpha(p) \cup \overline{R}_\alpha(p)$, gdzie:
 
 \begin{gather*}
 \underline{R}_\alpha(p) = \left\{0, 1, \dots, L_\alpha(p)\right\}, \\
@@ -521,7 +521,7 @@ $$
   \hat{\pi} = \frac{\hat{p}}{2q-1}+\frac{q-1}{2q-1},
 $$
 $$
-  \tilde{\pi} = \max\{\min\{\frac{\hat{p}}{2q-1}+\frac{q-1}{2q-1},1\},0\},
+  \tilde{\pi} = \max\left\{\min\left\{\frac{\hat{p}}{2q-1}+\frac{q-1}{2q-1},1\right\},0\right\},
 $$
 gdzie $\hat{p}=\bar{X} = \frac{1}{n}\sum_{i=1}^n X_i$, $q \neq \frac{1}{2}$.
 
@@ -607,17 +607,17 @@ kable(df_est[[3]],
       booktabs = TRUE, escape = FALSE, digits = 5,
       caption = "\\label{tab:est1000}Porównanie estymatorów dla n = 1000")
 ```
-Na podstawie wyników przedstawionych w \hyperref[tab:est67]{Tabeli \ref*{tab:est67}} dla liczebności próby $n=67$ można zauważyć, że obciążenie estymatora $\hat{\pi}$ jest niewielkie i oscyluje wokół zera. W przypadku estymatora $\tilde{\pi}$ wartości obciążenia są większe, szczególnie dla $\pi=0.05$ oraz $\pi=0.5$ przy $q=0.3$. Jednocześnie w wielu przypadkach estymator $\tilde{\pi}$ osiąga mniejszy błąd średniokwadratowy niż estymator $\hat{\pi}$.
+Na podstawie wyników przedstawionych w \hyperref[tab:est67]{Tabeli \ref*{tab:est67}.} dla liczebności próby $n=67$ można zauważyć, że obciążenie estymatora $\hat{\pi}$ jest niewielkie i oscyluje wokół zera. W przypadku estymatora $\tilde{\pi}$ wartości obciążenia są większe, szczególnie dla $\pi=0.05$ oraz $\pi=0.5$ przy $q=0.3$. Jednocześnie w wielu przypadkach estymator $\tilde{\pi}$ osiąga mniejszy błąd średniokwadratowy niż estymator $\hat{\pi}$.
 
-Wyniki dla liczebności próby $n=250$, przedstawione w \hyperref[tab:est250]{Tabeli \ref*{tab:est250}}, wskazują na zmniejszenie błędów średniokwadratowych obu estymatorów. Widoczne jest również zmniejszenie wartości obciążeń, choć w niektórych przypadkach estymator $\tilde{\pi}$ nadal wykazuje większe odchylenia od zera.
+Wyniki dla liczebności próby $n=250$, przedstawione w \hyperref[tab:est250]{Tabeli \ref*{tab:est250}.}, wskazują na zmniejszenie błędów średniokwadratowych obu estymatorów. Widoczne jest również zmniejszenie wartości obciążeń, choć w niektórych przypadkach estymator $\tilde{\pi}$ nadal wykazuje większe odchylenia od zera.
 
-Dla rozmiaru próby $n=1000$ wyniki przedstawiono w \hyperref[tab:est1000]{Tabeli \ref*{tab:est1000}}. Można zauważyć, że wartości obciążenia oraz błędu średniokwadratowego są jeszcze mniejsze niż dla poprzednich liczebności próby. Można więc stwierdzić, że wraz ze wzrostem liczebności próby zwiększa się dokładność oszacowań obu estymatorów.
+Dla rozmiaru próby $n=1000$ wyniki przedstawiono w \hyperref[tab:est1000]{Tabeli \ref*{tab:est1000}.} Można zauważyć, że wartości obciążenia oraz błędu średniokwadratowego są jeszcze mniejsze niż dla poprzednich liczebności próby. Można więc stwierdzić, że wraz ze wzrostem liczebności próby zwiększa się dokładność oszacowań obu estymatorów.
 
 ## Zadanie 2
 
 W zadaniu przeprowadzono test na poziomie istotności $\alpha=0.05$, w celu zweryfikowania, czy prawdopodobieństwo wystąpienia nowotworu w prawej piersi wynosi $p_0=\frac{1}{2}$. Oznaczałoby to, że nowotwór występuje z takim samym prawdopodobieństwem w lewej i prawej piersi.
 
-Zatem mamy hipotezę $H_0: p=0.5$ przeciwko $H_1: p\neq0.5$. 
+Mamy zatem hipotezę $H_0: p=0.5$, przeciwko $H_1: p\neq0.5$. 
 
 Wykorzystamy test oparty na ilorazie wiarogodności (IW). Niech $X\sim\mathcal{B}(n,p)$ oznacza liczbę przypadków wystąpienia nowotworu w prawej piersi. Funkcja wiarogodności ma postać:
 
@@ -668,14 +668,15 @@ wartosc_krytyczna <- qchisq(1 - alpha, df = 1)
 
 Dla przyjętego poziomu istotności $\alpha=0.05$ wartość krytyczna wynosi `r round(wartosc_krytyczna, 4)`, a wartość statystyki testowej: $G^2 =$ `r round(G2,4)`, Zatem na poziomie istotności $\alpha = 0.05$ `r if (G2 > wartosc_krytyczna) "odrzucamy hipotezę zerową." else "nie ma podstaw do odrzucenia hipotezy zerowej."`
 
-Porównamy teraz z funkcją w pakiecie \texttt{R}, czyli \texttt{binom.test()} 
+Porównamy teraz wynik z funkcją w pakiecie \texttt{R}, czyli \texttt{binom.test()} 
 
 ```{r test-binom}
 wynik_binom <- binom.test(x, n, p = 0.5, alternative = "two.sided")
 ```
+
 Na poziomie istotności $\alpha=0.05$, wartość \textit{p-value} wynosi `r wynik_binom$p.value`, zatem nie mamy podstaw do odrzucenia hipotezy $H_0$.
 
-Podsumując, nie stwierdzono zatem statystycznie istotnej różnicy między prawdopodobieństwem wystąpienia nowotworu w lewej i prawej piersi. Uzyskane wyniki nie dostarczają wystarczających dowodów, aby uznać, że strona piersi ma znaczenie w kontekście częstości występowania nowotworu.
+Podsumowując, nie stwierdzono statystycznie istotnej różnicy między prawdopodobieństwem wystąpienia nowotworu w lewej a prawej piersi. Uzyskane wyniki nie dostarczają wystarczających dowodów, aby uznać, że strona piersi ma znaczenie w kontekście częstości występowania nowotworu.
 
 ## Zadanie 3
 
@@ -763,7 +764,7 @@ wynik_prop <- prop.test(
 ```
 Na poziomie istotności $\alpha=0.05$, wartość \textit{p-value} wynosi `r wynik_prop$p.value`, zatem odrzucamy hipotezę $H_0$.
 
-W przypadku obu sposobów wyznaczenia testu, stwierdzono statystycznie istotną różnicę w prawdopodobieństwie wystąpienia nawrotu nowotworu między pacjentkami poddanymi radioterapii a pacjentkami niepoddanymi temu leczeniu.
+W przypadku obu sposobów wyznaczenia testu, stwierdzono statystycznie istotną różnicę w prawdopodobieństwie wystąpienia nawrotu nowotworu między pacjentkami poddanymi radioterapii, a pacjentkami niepoddanymi temu leczeniu.
 
 \newpage
 
@@ -801,7 +802,9 @@ $$
 
 W celu przeprowadzenia obliczeń potrzebnych w zadaniu 2, zaimplementowano w pakiecie R własną funkcję obliczającą statystykę testową z rodziny Cressie’a-Reada oraz odpowiadającą jej wartość krytyczną. Funkcja zostanie wykorzystana w dalszej części analizy do przeprowadzenia testu niezależności zmiennych.
 
-```{r funkcja_tab-kontyngencji}
+\newpage
+
+```{r funkcja_tab-kontyngencji, echo = TRUE}
 test_cressie_read <- function(tabela, lambda = 2/3, alpha = 0.05) {
 
   R <- nrow(tabela)
@@ -837,7 +840,7 @@ test_cressie_read <- function(tabela, lambda = 2/3, alpha = 0.05) {
 
 ## Zadanie 2
 
-W zadaniu zweryfikowano hipotezę o niezależności wystąpienia nawrotu choroby od strony występowania nowotworu piersi. W tym celu wykorzystano dwuwymiarową tabelę kontyngencji, uwzględniającą zmienne `breast` oraz `class`, a następnie przeprowadzono test niezależności z wykorzystaniem statystyki Cressie’a-Reada dla $\lambda=\frac{2}{3}$.
+W zadaniu zweryfikowano hipotezę o niezależności wystąpienia nawrotu choroby od strony występowania nowotworu piersi. W tym celu wykorzystano dwuwymiarową tabelę kontyngencji, uwzględniającą zmienne `breast` oraz `class`, a następnie przeprowadzono test niezależności z wykorzystaniem statystyki Cressie’a-Reada dla $\lambda=\frac{2}{3}$, zalecanego przez autorów.
 
 Weryfikacji poddano następujące hipotezy:
 
@@ -848,7 +851,7 @@ H_1 &: \text{Wystąpienie nawrotu choroby nie jest niezależne od strony występ
 \end{aligned}
 $$
 
-Rozkład liczebności przedstawiono w tabeli \hyperref[tab:breastclass]{Tabeli \ref*{tab:breast_class}}.
+Rozkład liczebności przedstawiono w tabeli \hyperref[tab:breastclass]{Tabeli \ref*{tab:breastclass}.}
 
 ```{r tabela-CR}
 tabela <- table(cancer$breast, cancer$class)
@@ -864,6 +867,7 @@ kable(
     position = "center"
   )
 ```
+
 ```{r pval-CR}
 wynik.CR <- test_cressie_read(tabela, lambda = 2/3, alpha = 0.05)
 ```
@@ -953,7 +957,7 @@ kable(df,
 Dodatkowo zbadano niezależność między zmiennymi *class* i *node_caps*, zarówno z dodatkową zmienną *irradiat*, jak i bez. Jako poziom istotności przyjęto $\alpha=0.05$.
 
 ```{r niezaleznosc_warunkowa_chunk}
-rows <- c("Cała próba", "\\textit{iradiat}=no", "\\textit{iradiat}=yes")
+rows <- c("Cała próba", "\\textit{irradiat}=no", "\\textit{irradiat}=yes")
 p_value <- c(chisq.test(tab_ogolna,correct=FALSE)$p.value,
              chisq.test(tab[,,"no"],correct=FALSE)$p.value,
              chisq.test(tab[,,"yes"],correct=FALSE)$p.value)
@@ -965,7 +969,7 @@ kable(table,
       col.names = c("Warstwa", "\\textit{p}-value", "Hipoteza zerowa"),
       booktabs = TRUE,
       digits = 4,
-      caption = "\\label{tab:niezaleznosc_warunkowa}Wyniki weryfikacji hipotez dla modelu log-liniowego [1 2 3]")
+      caption = "\\label{tab:niezaleznosc_warunkowa}huh")
 ```
 
 \hyperref[tab:niezaleznosc_warunkowa]{Tabela \ref*{tab:niezaleznosc_warunkowa}.} obrazuje występowanie zależności między statusem nawrotu choroby a przekroczeniem torebki węzła chłonnego. Wyjątek stanowi przypadek, w którym pacjentki zostały poddane radioterapii. Może to wynikać z faktu, że leczenie łagodzi ten konkretny symptom, lub z mniejszej liczebności tej grupy w porównaniu z grupą kobiet, które nie zostały poddane radioterapii (wynosi ona `r paste0(nrow(cancer[cancer$irradiat=="yes",]), "/", nrow(cancer), " = ", round(nrow(cancer[cancer$irradiat=="yes",])/nrow(cancer)*100, 2), "% danych")`).
@@ -1029,7 +1033,7 @@ a) zmienne są wzajemnie niezależne,
 b) zmienna 1 jest niezależna od zmiennych 2 i 3, ale zmienne 2 i 3 są zależne,
 c) zmienna 1 jest warunkowo niezależna od zmiennej 2, pod warunkiem zmiennej 3.
 
-Formalnie, badamy hipotezę zerową $H_0: \mathcal{M}=\mathcal{M}^0$ przeciwko hipotezie alternatywnej\newline$H_1: \mathcal{M}=\mathcal{M}^1 \ \wedge \ \mathcal{M}\neq\mathcal{M}^0$, gdzie $\mathcal{M}^1$ jest nadmodelem $\mathcal{M}^0$. Ważną informacją na temat tego typu testów jest fakt, że brak podstaw do odrzucenia hipotezy zerowej nie oznacza, że model $\mathcal{M}^0$ najlepiej opisuje nasze dane oraz występujące w nich zależności. Mówi nam to jedynie, że nadmodel z hipotezy alternatywnej jest od niego pod tym względem gorszy. Dlatego w każdym podpunkcie testy przeprowadzimy dla wszystkich możliwych nadmodeli oraz podamy wspólną dla nich interpretację wyników. Jako poziom istotności przyjęto $\alpha=0.05$.
+Formalnie, badamy hipotezę zerową $H_0: \mathcal{M}=\mathcal{M}^0$ przeciwko hipotezie alternatywnej\newline$H_1: \mathcal{M}=\mathcal{M}^1 \ \wedge \ \mathcal{M}\neq\mathcal{M}^0$, gdzie $\mathcal{M}^1$ jest nadmodelem $\mathcal{M}^0$. Ważną informacją na temat tego typu testów jest fakt, że brak podstaw do odrzucenia hipotezy zerowej nie oznacza, że model $\mathcal{M}^0$ najlepiej opisuje nasze dane oraz występujące w nich zależności. Mówi on jedynie, że nadmodel z hipotezy alternatywnej jest od niego pod tym względem gorszy. Dlatego w każdym podpunkcie testy przeprowadzimy dla wszystkich możliwych nadmodeli oraz podamy wspólną dla nich interpretację wyników. Jako poziom istotności przyjęto $\alpha=0.05$.
 
 Oznaczmy przez $G^2\left(\mathcal{M}^0\right)$ statystykę testową w asymptotycznym teście ilorazu wiarogodności do weryfikacji hipotez
 
@@ -1124,7 +1128,7 @@ kable(table,
       caption = "\\label{tab:2_3_zalezne}Wyniki weryfikacji hipotez dla modelu log-liniowego [1 23]")
 ```
 
-W \hyperref[tab:2_3_zalezne]{Tabeli \ref*{tab:2_3_zalezne}.} żaden z czterech nadmodeli dodających zależności ze zmienną *breast* nie daje podstaw do odrzucenia $H_0$, czyli dodanie z nią interakcji nie poprawia istotnie dopasowania modelu. **Potwierdza to, że lokalizacja guza jest niezależna od stopnia jego złośliwości czy statusu nawrotu (MOCNE ZDANIE, MOŻE BYĆ ZA MOCNE)**. 
+W \hyperref[tab:2_3_zalezne]{Tabeli \ref*{tab:2_3_zalezne}.} żaden z czterech nadmodeli dodających zależności ze zmienną *breast* nie daje podstaw do odrzucenia $H_0$, czyli dodanie z nią interakcji nie poprawia istotnie dopasowania modelu. Tym samym nie ma podstaw do odrzucenia hipotezy o jej niezależności.
 
 ### c) Zmienna 1 jest warunkowo niezależna od zmiennej 2, pod warunkiem zmiennej 3
 
@@ -1153,7 +1157,7 @@ kable(table,
       caption = "\\label{tab:1_2_warunkowo}Wyniki weryfikacji hipotez dla modelu log-liniowego [13 23]")
 ```
 
-Brak podstaw do odrzucenia $H_0$ w obu nadmodelach w \hyperref[tab:1_2_warunkowo]{Tabeli \ref*{tab:1_2_warunkowo}.} oznacza, że przy ustalonym statusie nawrotu choroby, lokalizacja guza oraz jego stopień złośliwości są niezależne, zatem nie ma potrzebny dodawania interakcji między tymi zmiennymi. 
+Brak podstaw do odrzucenia $H_0$ w obu nadmodelach w \hyperref[tab:1_2_warunkowo]{Tabeli \ref*{tab:1_2_warunkowo}.} oznacza, że przy ustalonym statusie nawrotu choroby, lokalizacja guza oraz jego stopień złośliwości są niezależne, zatem nie ma potrzeby dodawania interakcji między tymi zmiennymi. 
 
 ## Zadanie 4
 
@@ -1179,7 +1183,7 @@ W przypadku modeli log-liniowych dla tabel kontyngencji za AIC oraz BIC przyjmuj
 
 \begin{gather*}
 AIC' = G^2 - 2df, \\
-BIC' = G^2 - k \cdot df,
+BIC' = G^2 -  df \cdot \ln(n),
 \end{gather*}
 
 gdzie $G^2$ jest statystyką testową w asymptotycznym teście ilorazu wiarogodności do weryfikacji hipotezy, że dany model jest dobrze dopasowany do danych, przy alternatywie modelu pełnego, $df$ jest liczbą stopni swobody asymptotycznego rozkładu $\chi^2$ tej statystki, natomiast $k$ jak poprzednio.
@@ -1242,7 +1246,7 @@ kable(params,
       caption = "\\label{tab:loglin_parametry}Oszacowania parametrów")
 ```
 
-W \hyperref[tab:loglin_parametry]{Tabeli \ref*{tab:loglin_parametry}.} podano estymatory parametrów wyznaczonego modelu. Najczęściej występującym stopniem złośliwości guza jest drugi, a najrzadziej - pierwszy. Z większym prawdopodobieństwem trafimy na pacjentkę z brakiem nawrotu choroby niż z. Dodatkowo, dla pierwszego i drugiego stopnia złośliwości parametry przy braku nawrotu choroby są dodatnie, oraz dla trzeciego silnie dodatnie przy nawrocie. Widać więc wyraźny wzrost ryzyka nawrotu choroby wraz ze wzrostem stopnia złośliwości guza.
+W \hyperref[tab:loglin_parametry]{Tabeli \ref*{tab:loglin_parametry}.} podano estymatory parametrów wyznaczonego modelu. Najczęściej występującym stopniem złośliwości guza jest drugi, a najrzadziej - pierwszy. Z większym prawdopodobieństwem trafimy na pacjentkę z brakiem nawrotu choroby niż z nawrotem. Dodatkowo, dla pierwszego i drugiego stopnia złośliwości parametry przy braku nawrotu choroby są dodatnie, oraz dla trzeciego silnie dodatnie przy nawrocie. Widać więc wyraźny wzrost ryzyka nawrotu choroby wraz ze wzrostem stopnia złośliwości guza.
 
 \newpage
 
@@ -1330,7 +1334,7 @@ Współczynnik ten posiada następujące własności:
 \begin{itemize}
 \item $0 \leq \tau \leq 1$, \\
 \item $\tau = 0 \Leftrightarrow W_1 \perp W_2$, \\
-\item $\tau = 1 \Leftrightarrow \forall \ i \in \left\{1,\dots,R\right\} \ \exists \ j \in \left\{1,\dots,C\right\} \ p_{i \mid j} = 1$.
+\item $\tau = 1 \Leftrightarrow \forall \ i \in \left\{1,\dots,R\right\} \ \exists \ j \in \left\{1,\dots,C\right\} \ p_{j \mid i} = 1$.
 \end{itemize}
 
 Ma on jednak dwie spore wady. Po pierwsze, jeżeli liczba kategorii $C$ zmiennej $W_2$ będzie duża, to wartość współczynnika Giniego będzie dla wielu rozkładów bliska jedności, a co za tym idzie, wartość współczynnika $\tau$ będzie bliska zeru. Po drugie, współczynnik $\tau$ jest niesymetryczny, gdyż przyjmuje różne wartości w zależności od przyjętej zmiennej zależnej (zamiana miejscami zmiennych $W_1$ i $W_2$ powoduje zmianę wartości współczynnika $\tau$). Pomysłem na rozwiązanie tego problemu jest przyjęcie wartości $\tau$ jako średniej dwóch wartości: stopnia redukcji zmienności $W_2$, przy znajomości $W_1$ i stopnia redukcji zmienności $W_1$, przy znajomości $W_2$. Innymi słowy:
@@ -1429,7 +1433,7 @@ dCor_est <- function(t){
 
 W tym zadaniu należało wybrać dwie zmienne z analizowanego zbioru danych i obliczyć wartości odpowiednich miar współzmienności tych zmiennych. Ich opis oraz implementacja znajdują się w \hyperref[l6z1]{Sekcji \ref*{l6z1}} oraz \hyperref[l6z2]{Sekcji \ref*{l6z2}}.
 
-Wyznaczenie miar współzmienności dokonano o zmienne **breast** oraz **breast_quad**. W przypadku $\tilde{\tau}$ wyznaczono wartości odpowiadające przyjęciu jako zmiennej zależnej **breast**, **breast_quad** oraz ich średnią. Dodatkowo, dokonano porównania wartości funkcji `tau_est` (\hyperref[l6z1]{Sekcja \ref*{l6z1}}) z wartością funkcji wbudowanej `GoodmanKraskalTau` z pakietu `DescTools`.
+Wyznaczenie miar współzmienności dokonano w oparciu o zmienne **breast** oraz **breast_quad**. W przypadku $\tilde{\tau}$ wyznaczono wartości odpowiadające przyjęciu jako zmiennej zależnej **breast**, **breast_quad** oraz ich średnią. Dodatkowo, dokonano porównania wartości funkcji `tau_est` (\hyperref[l6z1]{Sekcja \ref*{l6z1}}) z wartością funkcji wbudowanej `GoodmanKruskalTau` z pakietu `DescTools`.
 
 \newpage
 
@@ -1454,7 +1458,7 @@ kable(df,
   sub("Suma &", "\\\\hline\nSuma &", .)
 ```
 
-\hyperref[tab:breast_quad]{Tabela \ref*{tab:breast_quad}.} przedstawia tabelę kontyngencji dla wybranych zmiennych. Danych na temat piersi lewych i prawych w zbiorze jest podobna ilość, natomiast w położeniu guza w piersi dominuje liczność jej lewa część (`r paste0(nrow(cancer[cancer$breast_quad=="left_up" | cancer$breast_quad=="left_low",]), "/", nrow(cancer), " = ", round(nrow(cancer[cancer$breast_quad=="left_up" | cancer$breast_quad=="left_low",])/nrow(cancer) * 100, 2), "%")`).
+\hyperref[tab:breast_quad]{Tabela \ref*{tab:breast_quad}.} przedstawia tabelę kontyngencji dla wybranych zmiennych. Danych na temat piersi lewych i prawych w zbiorze jest podobna ilość, natomiast w położeniu guza w piersi dominuje jej lewa część (`r paste0(nrow(cancer[cancer$breast_quad=="left_up" | cancer$breast_quad=="left_low",]), "/", nrow(cancer), " = ", round(nrow(cancer[cancer$breast_quad=="left_up" | cancer$breast_quad=="left_low",])/nrow(cancer) * 100, 2), "%")`).
 
 ```{r miary_zmien_chunk}
 breast <- cancer$breast
@@ -1489,6 +1493,6 @@ kable(df,
       caption = "\\label{tab:miary_zmien}Porównanie wartości estymatorów współczynnika $\\tau$ oraz dCor dla zmiennych \\textit{breast} i \\textit{breast\\_quad}")
 ```
 
-\hyperref[tab:miary_zmien]{Tabela \ref*{tab:miary_zmien}.} pokazuje poprawność własnej implementacji wzoru na estymator współczynnika $\tau$, gdyż jej wyniki są co do miejsca po przecinku identyczne z tymi uzyskanymi za pomocą funkcji wbudowanej. Pokazują one też wcześniej wspomnianą asymetryczność. W każdym z trzech przypadków osiągana wartość jest niska, co świadczy o słabej zależności. Potwierdza ją też estymator korelacji odległościowej, który jest znacznie bliższy 0 niż 1. Jego wartość bardziej zbliżony do silniejszego współczynnika $\tilde{\tau}$. 
+\hyperref[tab:miary_zmien]{Tabela \ref*{tab:miary_zmien}.} pokazuje poprawność własnej implementacji wzoru na estymator współczynnika $\tau$, gdyż jej wyniki są co do miejsca po przecinku identyczne z tymi uzyskanymi za pomocą funkcji wbudowanej. Pokazują one też wcześniej wspomnianą asymetryczność. W każdym z trzech przypadków osiągana wartość jest niska, co świadczy o słabej zależności. Potwierdza ją też estymator korelacji odległościowej, który jest znacznie bliższy 0 niż 1. Jego wartość bardziej zbliżona jest do silniejszego współczynnika $\tilde{\tau}$. 
 
 ## Zadanie 4
