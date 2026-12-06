@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.27 (TeX Live 2025) (preloaded format=pdflatex 2025.8.1)  2 DEC 2026 21:47
+This is pdfTeX, Version 3.141592653-2.6-1.40.27 (TeX Live 2025) (preloaded format=pdflatex 2025.8.1)  6 DEC 2026 01:42
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -317,14 +317,6 @@ Package: float 2001/11/08 v1.3d Float enhancements (AL)
 \float@box=\box65
 \@float@everytoks=\toks32
 \@floatcapt=\box66
-) (/usr/local/texlive/2025/texmf-dist/tex/latex/tools/verbatim.sty
-Package: verbatim 2024-01-22 v1.5x LaTeX2e package for verbatim enhancements
-\every@verbatim=\toks33
-\verbatim@line=\toks34
-\verbatim@in@stream=\read3
-) (/usr/local/texlive/2025/texmf-dist/tex/latex/tools/enumerate.sty
-Package: enumerate 2023/07/04 v3.00 enumerate extensions (DPC)
-\@enLab=\toks35
 ) (/usr/local/texlive/2025/texmf-dist/tex/latex/hyperref/hyperref.sty
 Package: hyperref 2024-11-05 v7.01l Hypertext links for LaTeX
 (/usr/local/texlive/2025/texmf-dist/tex/generic/kvdefinekeys/kvdefinekeys.sty
@@ -435,21 +427,15 @@ Package uniquecounter Info: New unique counter `rerunfilecheck' on input line 2
 \Hy@SectionHShift=\skip65
 ) (/usr/local/texlive/2025/texmf-dist/tex/latex/amscls/amsthm.sty
 Package: amsthm 2020/05/29 v2.20.6
-\thm@style=\toks36
-\thm@bodyfont=\toks37
-\thm@headfont=\toks38
-\thm@notefont=\toks39
-\thm@headpunct=\toks40
+\thm@style=\toks33
+\thm@bodyfont=\toks34
+\thm@headfont=\toks35
+\thm@notefont=\toks36
+\thm@headpunct=\toks37
 \thm@preskip=\skip66
 \thm@postskip=\skip67
 \thm@headsep=\skip68
-\dth@everypar=\toks41
-) (/usr/local/texlive/2025/texmf-dist/tex/latex/amsmath/amscd.sty
-Package: amscd 2017/04/14 v2.1 AMS Commutative Diagrams
-\athelp@=\toks42
-\minaw@=\dimen189
-\bigaw@=\dimen190
-\minCDarrowwidth=\dimen191
+\dth@everypar=\toks38
 ) (/usr/local/texlive/2025/texmf-dist/tex/latex/base/fontenc.sty
 Package: fontenc 2021/04/29 v2.0v Standard LaTeX package
 LaTeX Font Info:    Trying to load font information for T1+lmr on input line 11
@@ -459,24 +445,18 @@ File: t1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )) (/usr/local/texlive/2025/texmf-dist/tex/latex/polski/polski.sty
 Package: polski 2021/08/25 v1.3.6 Polish language package
    Inputenc package detected. Catcodes not changed.
-) (/usr/local/texlive/2025/texmf-dist/tex/latex/bbm-macros/bbm.sty
-Package: bbm 1999/03/15 V 1.2 provides fonts for set symbols - TH
-LaTeX Font Info:    Overwriting math alphabet `\mathbbm' in version `bold'
-(Font)                  U/bbm/m/n --> U/bbm/bx/n on input line 33.
-LaTeX Font Info:    Overwriting math alphabet `\mathbbmss' in version `bold'
-(Font)                  U/bbmss/m/n --> U/bbmss/bx/n on input line 35.
 ) (/usr/local/texlive/2025/texmf-dist/tex/latex/caption/caption.sty
 Package: caption 2023/08/05 v3.6o Customizing captions (AR)
 (/usr/local/texlive/2025/texmf-dist/tex/latex/caption/caption3.sty
 Package: caption3 2023/07/31 v2.4d caption3 kernel (AR)
-\caption@tempdima=\dimen192
-\captionmargin=\dimen193
-\caption@leftmargin=\dimen194
-\caption@rightmargin=\dimen195
-\caption@width=\dimen196
-\caption@indent=\dimen197
-\caption@parindent=\dimen198
-\caption@hangindent=\dimen199
+\caption@tempdima=\dimen189
+\captionmargin=\dimen190
+\caption@leftmargin=\dimen191
+\caption@rightmargin=\dimen192
+\caption@width=\dimen193
+\caption@indent=\dimen194
+\caption@parindent=\dimen195
+\caption@hangindent=\dimen196
 Package caption Info: Standard document class detected.
 )
 \c@caption@flags=\count315
@@ -486,18 +466,7 @@ Package caption Info: hyperref package is loaded.
 Package caption Info: longtable package is loaded.
 (/usr/local/texlive/2025/texmf-dist/tex/latex/caption/ltcaption.sty
 Package: ltcaption 2021/01/08 v1.4c longtable captions (AR)
-))
-\c@thm=\count317
-\c@lem=\count318
-\c@cor=\count319
-\c@prop=\count320
-\c@remnd=\count321
-\c@rem=\count322
-\c@note=\count323
-\c@fact=\count324
-\c@defn=\count325
-\c@alg=\count326
-(/usr/local/texlive/2025/texmf-dist/tex/latex/fancyhdr/fancyhdr.sty
+)) (/usr/local/texlive/2025/texmf-dist/tex/latex/fancyhdr/fancyhdr.sty
 Package: fancyhdr 2025/02/07 v5.2 Extensive control of page headers and footers
 
 \f@nch@headwidth=\skip69
@@ -514,25 +483,25 @@ Package: fancyhdr 2025/02/07 v5.2 Extensive control of page headers and footers
 \f@nch@widthL=\skip80
 \f@nch@widthC=\skip81
 \f@nch@widthR=\skip82
-\@temptokenb=\toks43
+\@temptokenb=\toks39
 ) (/usr/local/texlive/2025/texmf-dist/tex/latex/multirow/multirow.sty
 Package: multirow 2024/11/12 v2.9 Span multiple rows of a table
 \multirow@colwidth=\skip83
-\multirow@cntb=\count327
+\multirow@cntb=\count317
 \multirow@dima=\skip84
-\bigstrutjot=\dimen256
+\bigstrutjot=\dimen197
 ) (/usr/local/texlive/2025/texmf-dist/tex/latex/wrapfig/wrapfig.sty
-\wrapoverhang=\dimen257
-\WF@size=\dimen258
-\c@WF@wrappedlines=\count328
+\wrapoverhang=\dimen198
+\WF@size=\dimen199
+\c@WF@wrappedlines=\count318
 \WF@box=\box67
-\WF@everypar=\toks44
+\WF@everypar=\toks40
 Package: wrapfig 2003/01/31  v 3.6
 ) (/usr/local/texlive/2025/texmf-dist/tex/latex/colortbl/colortbl.sty
 Package: colortbl 2024/07/06 v1.0i Color table columns (DPC)
-\everycr=\toks45
+\everycr=\toks41
 \minrowclearance=\skip85
-\rownum=\count329
+\rownum=\count319
 ) (/usr/local/texlive/2025/texmf-dist/tex/latex/pdflscape/pdflscape.sty
 Package: pdflscape 2022-10-27 v0.13 Display of landscape pages in PDF
 
@@ -546,13 +515,13 @@ Package: lscape 2020/05/28 v3.02 Landscape Pages (DPC)
 Package pdflscape Info: Auto-detected driver: pdftex on input line 81.
 )) (/usr/local/texlive/2025/texmf-dist/tex/latex/tools/tabularx.sty
 Package: tabularx 2023/12/11 v2.12a `tabularx' package (DPC)
-\TX@col@width=\dimen259
-\TX@old@table=\dimen260
-\TX@old@col=\dimen261
-\TX@target=\dimen262
-\TX@delta=\dimen263
-\TX@cols=\count330
-\TX@ftn=\toks46
+\TX@col@width=\dimen256
+\TX@old@table=\dimen257
+\TX@old@col=\dimen258
+\TX@target=\dimen259
+\TX@delta=\dimen260
+\TX@cols=\count320
+\TX@ftn=\toks42
 ) (/usr/local/texlive/2025/texmf-dist/tex/latex/xltabular/xltabular.sty
 Package: xltabular 2025/02/28 v0.2i `xltabular' package (hv,RN)
 (/usr/local/texlive/2025/texmf-dist/tex/latex/ltablex/ltablex.sty
@@ -575,65 +544,69 @@ Package: trimspaces 2009/09/17 v1.1 Trim spaces around a token list
 \UL@box=\box69
 \UL@hyphenbox=\box70
 \UL@skip=\skip87
-\UL@hook=\toks47
-\UL@height=\dimen264
-\UL@pe=\count331
-\UL@pixel=\dimen265
+\UL@hook=\toks43
+\UL@height=\dimen261
+\UL@pe=\count321
+\UL@pixel=\dimen262
 \ULC@box=\box71
 Package: ulem 2019/11/18
-\ULdepth=\dimen266
+\ULdepth=\dimen263
 ) (/usr/local/texlive/2025/texmf-dist/tex/latex/makecell/makecell.sty
 Package: makecell 2009/08/03 V0.1e Managing of Tab Column Heads and Cells
-\rotheadsize=\dimen267
-\c@nlinenum=\count332
-\TeXr@lab=\toks48
+\rotheadsize=\dimen264
+\c@nlinenum=\count322
+\TeXr@lab=\toks44
 ) (/usr/local/texlive/2025/texmf-dist/tex/latex/bookmark/bookmark.sty
 Package: bookmark 2023-12-10 v1.31 PDF bookmarks (HO)
 (/usr/local/texlive/2025/texmf-dist/tex/latex/bookmark/bkm-pdftex.def
 File: bkm-pdftex.def 2023-12-10 v1.31 bookmark driver for pdfTeX and luaTeX (HO
 )
-\BKM@id=\count333
+\BKM@id=\count323
 )) (/usr/local/texlive/2025/texmf-dist/tex/latex/xurl/xurl.sty
 Package: xurl 2022/01/09 v 0.10 modify URL breaks
 ) (/usr/local/texlive/2025/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def
 File: l3backend-pdftex.def 2024-05-08 L3 backend support: PDF output (pdfTeX)
-\l__color_backend_stack_int=\count334
+\l__color_backend_stack_int=\count324
 \l__pdf_internal_box=\box72
-) (./raport.aux)
+) (./raport.aux
+
+LaTeX Warning: Label `fig:wykres_svd' multiply defined.
+
+)
 \openout1 = `raport.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 208.
-LaTeX Font Info:    ... okay on input line 208.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 208.
-LaTeX Font Info:    ... okay on input line 208.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 208.
-LaTeX Font Info:    ... okay on input line 208.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 208.
-LaTeX Font Info:    ... okay on input line 208.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 208.
-LaTeX Font Info:    ... okay on input line 208.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 208.
-LaTeX Font Info:    ... okay on input line 208.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 208.
-LaTeX Font Info:    ... okay on input line 208.
-LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 208.
-LaTeX Font Info:    ... okay on input line 208.
-LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 208.
-LaTeX Font Info:    ... okay on input line 208.
-LaTeX Info: Redefining \microtypecontext on input line 208.
-Package microtype Info: Applying patch `item' on input line 208.
-Package microtype Info: Applying patch `toc' on input line 208.
-Package microtype Info: Applying patch `eqnum' on input line 208.
-Package microtype Info: Applying patch `footnote' on input line 208.
-Package microtype Info: Applying patch `verbatim' on input line 208.
-LaTeX Info: Redefining \microtypesetup on input line 208.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 184.
+LaTeX Font Info:    ... okay on input line 184.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 184.
+LaTeX Font Info:    ... okay on input line 184.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 184.
+LaTeX Font Info:    ... okay on input line 184.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 184.
+LaTeX Font Info:    ... okay on input line 184.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 184.
+LaTeX Font Info:    ... okay on input line 184.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 184.
+LaTeX Font Info:    ... okay on input line 184.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 184.
+LaTeX Font Info:    ... okay on input line 184.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 184.
+LaTeX Font Info:    ... okay on input line 184.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 184.
+LaTeX Font Info:    ... okay on input line 184.
+LaTeX Info: Redefining \microtypecontext on input line 184.
+Package microtype Info: Applying patch `item' on input line 184.
+Package microtype Info: Applying patch `toc' on input line 184.
+Package microtype Info: Applying patch `eqnum' on input line 184.
+Package microtype Info: Applying patch `footnote' on input line 184.
+Package microtype Info: Applying patch `verbatim' on input line 184.
+LaTeX Info: Redefining \microtypesetup on input line 184.
 Package microtype Info: Generating PDF output.
 Package microtype Info: Character protrusion enabled (level 2).
 Package microtype Info: Using protrusion set `basicmath'.
 Package microtype Info: Automatic font expansion enabled (level 2),
 (microtype)             stretch: 20, shrink: 20, step: 1, non-selected.
 Package microtype Info: Using default expansion set `alltext-nott'.
-LaTeX Info: Redefining \showhyphens on input line 208.
+LaTeX Info: Redefining \showhyphens on input line 184.
 Package microtype Info: No adjustment of tracking.
 Package microtype Info: No adjustment of interword spacing.
 Package microtype Info: No adjustment of character kerning.
@@ -642,17 +615,17 @@ File: mt-cmr.cfg 2013/05/19 v2.2 microtype config. file: Computer Modern Roman
 (RS)
 ) (/usr/local/texlive/2025/texmf-dist/tex/context/base/mkii/supp-pdf.mkii
 [Loading MPS to PDF converter (version 2006.09.02).]
-\scratchcounter=\count335
-\scratchdimen=\dimen268
+\scratchcounter=\count325
+\scratchdimen=\dimen265
 \scratchbox=\box73
-\nofMPsegments=\count336
-\nofMParguments=\count337
-\everyMPshowfont=\toks49
-\MPscratchCnt=\count338
-\MPscratchDim=\dimen269
-\MPnumerator=\count339
-\makeMPintoPDFobject=\count340
-\everyMPtoPDFconversion=\toks50
+\nofMPsegments=\count326
+\nofMParguments=\count327
+\everyMPshowfont=\toks45
+\MPscratchCnt=\count328
+\MPscratchDim=\dimen266
+\MPnumerator=\count329
+\makeMPintoPDFobject=\count330
+\everyMPtoPDFconversion=\toks46
 ) (/usr/local/texlive/2025/texmf-dist/tex/latex/epstopdf-pkg/epstopdf-base.sty
 Package: epstopdf-base 2020-01-24 v2.11 Base part for package epstopdf
 Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 4
@@ -695,13 +668,13 @@ e
 * \@reversemarginfalse
 * (1in=72.27pt=25.4mm, 1cm=28.453pt)
 
-Package hyperref Info: Link coloring OFF on input line 208.
+Package hyperref Info: Link coloring OFF on input line 184.
 Package caption Info: Begin \AtBeginDocument code.
 Package caption Info: threeparttable package is loaded.
 Package caption Info: wrapfig package is loaded.
 Package caption Info: End \AtBeginDocument code.
-LaTeX Font Info:    Trying to load font information for T1+lmss on input line 2
-09.
+LaTeX Font Info:    Trying to load font information for T1+lmss on input line 1
+85.
 (/usr/local/texlive/2025/texmf-dist/tex/latex/lm/t1lmss.fd
 File: t1lmss.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
@@ -778,26 +751,26 @@ Underfull \hbox (badness 10000) in paragraph at lines 11--11
 
 [3{/usr/local/texlive/2025/texmf-dist/fonts/enc/dvips/lm/lm-mathit.enc}]
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <10> on input line 227.
+(Font)              <10> on input line 203.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <7> on input line 227.
+(Font)              <7> on input line 203.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <5> on input line 227.
+(Font)              <5> on input line 203.
 
 LaTeX Warning: Hyper reference `tab:licznosci' on page 4 undefined on input lin
-e 244.
+e 220.
 
 
-LaTeX Warning: Reference `tab:licznosci' on page 4 undefined on input line 244.
+LaTeX Warning: Reference `tab:licznosci' on page 4 undefined on input line 220.
 
 
 
-Overfull \hbox (2.75407pt too wide) in paragraph at lines 285--285
+Overfull \hbox (2.75407pt too wide) in paragraph at lines 261--261
 []|\T1/lmr/m/n/12 (-20) breast_quad|  
  []
 
 LaTeX Font Info:    Trying to load font information for TS1+lmr on input line 2
-95.
+71.
 (/usr/local/texlive/2025/texmf-dist/tex/latex/lm/ts1lmr.fd
 File: ts1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
@@ -805,48 +778,48 @@ File: ts1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 [4{/usr/local/texlive/2025/texmf-dist/fonts/enc/dvips/lm/lm-ts1.enc}]
 
 [5]
-<raport_files/figure-latex/class_slupki_chunk-1.pdf, id=151, 424.58624pt x 241.
+<raport_files/figure-latex/class_slupki_chunk-1.pdf, id=153, 424.58624pt x 241.
 90375pt>
 File: raport_files/figure-latex/class_slupki_chunk-1.pdf Graphic file (type pdf
 )
 <use raport_files/figure-latex/class_slupki_chunk-1.pdf>
 Package pdftex.def Info: raport_files/figure-latex/class_slupki_chunk-1.pdf  us
-ed on input line 460.
+ed on input line 436.
 (pdftex.def)             Requested size: 424.5852pt x 241.90315pt.
 
 
 [6 <./raport_files/figure-latex/class_slupki_chunk-1.pdf>]
-<raport_files/figure-latex/inv_slupki_chunk-1.pdf, id=187, 424.58624pt x 242.90
+<raport_files/figure-latex/inv_slupki_chunk-1.pdf, id=189, 424.58624pt x 242.90
 75pt>
 File: raport_files/figure-latex/inv_slupki_chunk-1.pdf Graphic file (type pdf)
 <use raport_files/figure-latex/inv_slupki_chunk-1.pdf>
 Package pdftex.def Info: raport_files/figure-latex/inv_slupki_chunk-1.pdf  used
- on input line 496.
+ on input line 472.
 (pdftex.def)             Requested size: 424.5852pt x 242.90689pt.
-<raport_files/figure-latex/deg_slupki_chunk-1.pdf, id=190, 424.58624pt x 241.90
+<raport_files/figure-latex/deg_slupki_chunk-1.pdf, id=192, 424.58624pt x 241.90
 375pt>
 File: raport_files/figure-latex/deg_slupki_chunk-1.pdf Graphic file (type pdf)
 <use raport_files/figure-latex/deg_slupki_chunk-1.pdf>
 Package pdftex.def Info: raport_files/figure-latex/deg_slupki_chunk-1.pdf  used
- on input line 529.
+ on input line 505.
 (pdftex.def)             Requested size: 424.5852pt x 241.90315pt.
 
 
 [7 <./raport_files/figure-latex/inv_slupki_chunk-1.pdf>]
-<raport_files/figure-latex/class_nodes_chunk-1.pdf, id=220, 417.56pt x 238.8925
+<raport_files/figure-latex/class_nodes_chunk-1.pdf, id=222, 417.56pt x 238.8925
 pt>
 File: raport_files/figure-latex/class_nodes_chunk-1.pdf Graphic file (type pdf)
 
 <use raport_files/figure-latex/class_nodes_chunk-1.pdf>
 Package pdftex.def Info: raport_files/figure-latex/class_nodes_chunk-1.pdf  use
-d on input line 540.
+d on input line 516.
 (pdftex.def)             Requested size: 417.55896pt x 238.8919pt.
-<raport_files/figure-latex/class_deg_chunk-1.pdf, id=222, 417.56pt x 238.8925pt
+<raport_files/figure-latex/class_deg_chunk-1.pdf, id=224, 417.56pt x 238.8925pt
 >
 File: raport_files/figure-latex/class_deg_chunk-1.pdf Graphic file (type pdf)
 <use raport_files/figure-latex/class_deg_chunk-1.pdf>
 Package pdftex.def Info: raport_files/figure-latex/class_deg_chunk-1.pdf  used 
-on input line 555.
+on input line 531.
 (pdftex.def)             Requested size: 417.55896pt x 238.8919pt.
 
 
@@ -856,12 +829,12 @@ latex/class_nodes_chunk-1.pdf
 pdfTeX warning: pdflatex (file ./raport_files/figure-latex/class_nodes_chunk-1.
 pdf): PDF inclusion: multiple pdfs with page group included in a single page
 >]
-<raport_files/figure-latex/deg_nodes_chunk-1.pdf, id=269, 417.56pt x 238.8925pt
+<raport_files/figure-latex/deg_nodes_chunk-1.pdf, id=271, 417.56pt x 238.8925pt
 >
 File: raport_files/figure-latex/deg_nodes_chunk-1.pdf Graphic file (type pdf)
 <use raport_files/figure-latex/deg_nodes_chunk-1.pdf>
 Package pdftex.def Info: raport_files/figure-latex/deg_nodes_chunk-1.pdf  used 
-on input line 571.
+on input line 547.
 (pdftex.def)             Requested size: 417.55896pt x 238.8919pt.
 
 
@@ -878,12 +851,12 @@ f): PDF inclusion: multiple pdfs with page group included in a single page
 
 [11]
 LaTeX Font Info:    Trying to load font information for T1+lmtt on input line 7
-34.
+10.
 (/usr/local/texlive/2025/texmf-dist/tex/latex/lm/t1lmtt.fd
 File: t1lmtt.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
 LaTeX Font Info:    Font shape `T1/lmtt/bx/n' in size <12> not available
-(Font)              Font shape `T1/lmtt/b/n' tried instead on input line 735.
+(Font)              Font shape `T1/lmtt/b/n' tried instead on input line 711.
 
 
 [12]
@@ -897,55 +870,55 @@ LaTeX Font Info:    Font shape `T1/lmtt/bx/n' in size <12> not available
 [17]
 
 [18]
-Overfull \hbox (11.69252pt too wide) detected at line 1218
+
+[19]
+Overfull \hbox (11.69252pt too wide) detected at line 1233
 [][]
  []
 
 
-LaTeX Warning: Hyper reference `tab:breastclass' on page 19 undefined on input 
-line 1221.
+LaTeX Warning: Hyper reference `tab:breastclass' on page 20 undefined on input 
+line 1236.
 
 
-LaTeX Warning: Reference `tab:breast_class' on page 19 undefined on input line 
-1221.
+LaTeX Warning: Reference `tab:breastclass' on page 20 undefined on input line 1
+236.
 
 
-
-[19]
 
 [20]
 
-LaTeX Warning: Hyper reference `tab:simpson_ogolnie' on page 21 undefined on in
-put line 1285.
-
-
-LaTeX Warning: Reference `tab:simpson_ogolnie' on page 21 undefined on input li
-ne 1285.
-
-
-LaTeX Warning: Hyper reference `tab:simpson_podzial' on page 21 undefined on in
-put line 1303.
-
-
-LaTeX Warning: Reference `tab:simpson_podzial' on page 21 undefined on input li
-ne 1303.
-
-
-
 [21]
+
+LaTeX Warning: Hyper reference `tab:simpson_ogolnie' on page 22 undefined on in
+put line 1300.
+
+
+LaTeX Warning: Reference `tab:simpson_ogolnie' on page 22 undefined on input li
+ne 1300.
+
+
+LaTeX Warning: Hyper reference `tab:simpson_podzial' on page 22 undefined on in
+put line 1318.
+
+
+LaTeX Warning: Reference `tab:simpson_podzial' on page 22 undefined on input li
+ne 1318.
+
+
 
 [22]
 
-LaTeX Warning: Hyper reference `tab:interpretacja_modeli' on page 23 undefined 
-on input line 1403.
-
-
-LaTeX Warning: Reference `tab:interpretacja_modeli' on page 23 undefined on inp
-ut line 1403.
-
-
-
 [23]
+
+LaTeX Warning: Hyper reference `tab:interpretacja_modeli' on page 24 undefined 
+on input line 1417.
+
+
+LaTeX Warning: Reference `tab:interpretacja_modeli' on page 24 undefined on inp
+ut line 1417.
+
+
 
 [24]
 
@@ -958,38 +931,48 @@ ut line 1403.
 [28]
 
 [29]
-Underfull \hbox (badness 10000) in paragraph at lines 1848--1849
-
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 1849--1850
-
- []
-
-
 
 [30]
-Underfull \hbox (badness 10000) in paragraph at lines 1947--1948
+Underfull \hbox (badness 10000) in paragraph at lines 1861--1862
+
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 1862--1863
 
  []
 
 
 
 [31]
+Underfull \hbox (badness 10000) in paragraph at lines 1960--1961
+
+ []
+
+
 
 [32]
 
-LaTeX Warning: Hyper reference `tab:breast_quad' on page 33 undefined on input 
-line 2020.
+[33]
+
+LaTeX Warning: Hyper reference `tab:breast_quad' on page 34 undefined on input 
+line 2033.
 
 
-LaTeX Warning: Reference `tab:breast_quad' on page 33 undefined on input line 2
-020.
+LaTeX Warning: Reference `tab:breast_quad' on page 34 undefined on input line 2
+033.
+
+<raport_files/figure-latex/wykres_svd-1.pdf, id=451, 857.2025pt x 471.7625pt>
+File: raport_files/figure-latex/wykres_svd-1.pdf Graphic file (type pdf)
+<use raport_files/figure-latex/wykres_svd-1.pdf>
+Package pdftex.def Info: raport_files/figure-latex/wykres_svd-1.pdf  used on in
+put line 2106.
+(pdftex.def)             Requested size: 483.69687pt x 266.20078pt.
 
 
+[34]
 
-[33] (./raport.aux)
+[35 <./raport_files/figure-latex/wykres_svd-1.pdf>] (./raport.aux)
  ***********
 LaTeX2e <2024-11-01> patch level 2
 L3 programming layer <2025-01-18>
@@ -997,13 +980,16 @@ L3 programming layer <2025-01-18>
 
 LaTeX Warning: There were undefined references.
 
+
+LaTeX Warning: There were multiply-defined labels.
+
  ) 
 Here is how much of TeX's memory you used:
- 17966 strings out of 473190
- 290631 string characters out of 5715801
- 748863 words of memory out of 5000000
- 40516 multiletter control sequences out of 15000+600000
- 672039 words of font info for 224 fonts, out of 8000000 for 9000
+ 17770 strings out of 473190
+ 287973 string characters out of 5715801
+ 746170 words of memory out of 5000000
+ 40320 multiletter control sequences out of 15000+600000
+ 672403 words of font info for 228 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  69i,14n,79p,1479b,625s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/local/texlive/2025/texmf-dist/fonts/type1/public/lm/lmbx12.pfb></usr/lo
@@ -1026,10 +1012,10 @@ f-dist/fonts/type1/public/lm/lmtk10.pfb></usr/local/texlive/2025/texmf-dist/fon
 ts/type1/public/lm/lmtt12.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/p
 ublic/lm/lmtti10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/ams
 fonts/symbols/msbm10.pfb>
-Output written on raport.pdf (33 pages, 572463 bytes).
+Output written on raport.pdf (35 pages, 590282 bytes).
 PDF statistics:
- 642 PDF objects out of 1000 (max. 8388607)
- 511 compressed objects within 6 object streams
- 100 named destinations out of 1000 (max. 500000)
- 61639 words of extra memory for PDF output out of 61914 (max. 10000000)
+ 666 PDF objects out of 1000 (max. 8388607)
+ 529 compressed objects within 6 object streams
+ 103 named destinations out of 1000 (max. 500000)
+ 61644 words of extra memory for PDF output out of 61914 (max. 10000000)
 

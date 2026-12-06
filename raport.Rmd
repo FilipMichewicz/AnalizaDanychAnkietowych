@@ -50,7 +50,7 @@ theme_set(
 ```
 
 ```{r przygotowanie_danych}
-cancer <- read.table("../Dane/breast-cancer.data", sep=",", na.strings="?")
+cancer <- read.table("Dane/breast-cancer.data", sep=",", na.strings="?")
 colnames(cancer) <- c("class",
                   "age",
                   "menopause",
@@ -1496,3 +1496,163 @@ kable(df,
 \hyperref[tab:miary_zmien]{Tabela \ref*{tab:miary_zmien}.} pokazuje poprawność własnej implementacji wzoru na estymator współczynnika $\tau$, gdyż jej wyniki są co do miejsca po przecinku identyczne z tymi uzyskanymi za pomocą funkcji wbudowanej. Pokazują one też wcześniej wspomnianą asymetryczność. W każdym z trzech przypadków osiągana wartość jest niska, co świadczy o słabej zależności. Potwierdza ją też estymator korelacji odległościowej, który jest znacznie bliższy 0 niż 1. Jego wartość bardziej zbliżona jest do silniejszego współczynnika $\tilde{\tau}$. 
 
 ## Zadanie 4
+
+W zadaniu czwartym należało wybrać dwie zmienne z analizowanego zbioru danych, z których każda przyjmuje więcej niż trzy różne wartości, a następnie przeprowadzić analizę korespondencji.
+
+Analizę przeprowadzono dla zmiennych \textit{age} oraz \textit{tumor\_size}, opisujących odpowiednio przedział wiekowy pacjentki oraz rozmiar guza nowotworowego. W pierwszej kolejności utworzono dwuwymiarową tabelę kontyngencji, na podstawie której wyznaczono odpowiednie macierze wykorzystywane w analizie korespondencji. Następnie, korzystając z rozkładu według wartości osobliwych (SVD), obliczono współrzędne standardowe i główne kategorii obu zmiennych. Otrzymane wyniki przedstawiono na wykresach, które umożliwiają analizę wzajemnego położenia poszczególnych kategorii oraz interpretację struktury zależności między badanymi zmiennymi.
+
+```{r analiza-kontyngencji}
+
+# Przygotowanie tabeli kontyngencji
+dane_korespondencji <- droplevels(
+  cancer[, c("age", "tumor_size")]
+)
+
+tabela_kontyngencji <- xtabs(
+  ~ age + tumor_size,
+  data = dane_korespondencji
+)
+
+# Funkcje wykorzystywane w analizie korespondencji
+P <- function(x) {
+  return(x / sum(x))
+}
+
+r_ <- function(x) {
+  n.i.plus <- rowSums(x)
+  return(matrix(n.i.plus / sum(x), ncol = 1))
+}
+
+c_ <- function(x) {
+  n.j.plus <- colSums(x)
+  return(matrix(n.j.plus / sum(x), ncol = 1))
+}
+
+D_r <- function(x) {
+  return(diag(c(r_(x))))
+}
+
+D_c <- function(x) {
+  return(diag(c(c_(x))))
+}
+
+A <- function(x) {
+  return(
+    solve(D_r(x))^(1 / 2) %*%
+      (P(x) - r_(x) %*% t(c_(x))) %*%
+      solve(D_c(x))^(1 / 2)
+  )
+}
+
+U <- function(x) {
+  return(svd(A(x))$u)
+}
+
+V <- function(x) {
+  return(svd(A(x))$v)
+}
+
+Gamma_ <- function(x) {
+  return(diag(svd(A(x))$d))
+}
+
+F_principal <- function(x) {
+  return(
+    solve(D_r(x))^(1 / 2) %*% U(x) %*% Gamma_(x)
+  )
+}
+
+G_principal <- function(x) {
+  return(
+    solve(D_c(x))^(1 / 2) %*% V(x) %*% Gamma_(x)
+  )
+}
+
+F_standard <- function(x) {
+  return(solve(D_r(x))^(1 / 2) %*% U(x))
+}
+
+G_standard <- function(x) {
+  return(solve(D_c(x))^(1 / 2) %*% V(x))
+}
+
+# Wyznaczenie współrzędnych głównych
+wspolrzedne_wierszy <- F_principal(tabela_kontyngencji)
+wspolrzedne_kolumn <- G_principal(tabela_kontyngencji)
+
+# Przygotowanie danych do wizualizacji
+dane_wykresu <- rbind(
+  data.frame(
+    x = wspolrzedne_wierszy[, 1],
+    y = wspolrzedne_wierszy[, 2],
+    zmienna = "Wiek pacjentki",
+    etykieta = rownames(tabela_kontyngencji)
+  ),
+  data.frame(
+    x = wspolrzedne_kolumn[, 1],
+    y = wspolrzedne_kolumn[, 2],
+    zmienna = "Rozmiar guza",
+    etykieta = colnames(tabela_kontyngencji)
+  )
+)
+
+```
+
+```{r}
+# Wyznaczenie wartości osobliwych
+wartosci_osobliwe <- svd(A(tabela_kontyngencji))$d
+
+# Obliczenie inercji poszczególnych wymiarów
+inercja <- wartosci_osobliwe^2
+
+# Udział procentowy poszczególnych wymiarów
+udzial_inercji <- 100 * inercja / sum(inercja)
+
+# Udział dwóch pierwszych wymiarów
+udzial_dwoch_wymiarow <- sum(udzial_inercji[1:2])
+
+dane_wykresu$size <- c(
+  rowSums(tabela_kontyngencji) / sum(tabela_kontyngencji),
+  colSums(tabela_kontyngencji) / sum(tabela_kontyngencji)
+)
+```
+
+```{r wykres_svd, fig.cap="\\label{fig:wykres_svd} Analiza korespondencji zmiennych \\textit{age} oraz \\textit{tumor\\_size}", fig.width=12, fig.height=8,  out.width="100%"}
+ggplot(dane_wykresu, aes(x = x, y = y)) +
+  geom_point(aes(color = zmienna, size = size, shape = zmienna)) +
+  ggrepel::geom_text_repel(
+  aes(label = etykieta, color = zmienna),
+  size = 3,
+  show.legend = FALSE,
+  max.overlaps = Inf,
+  box.padding = 0.3,
+  point.padding = 0.2
+  ) +
+  scale_x_continuous(expand = expansion(mult = 0.1)) +
+  scale_y_continuous(expand = expansion(mult = c(0.1, 0.2))) +
+  scale_color_manual(values = c(
+    "Wiek pacjentki" = "tomato",
+    "Rozmiar guza" = "steelblue"
+  )) +
+  scale_size_continuous(range = c(1.5, 5)) +
+  coord_equal() +
+  theme_minimal() +
+  labs(
+    x = paste0("Wymiar 1 (", round(udzial_inercji[1], 2), "%)"),
+    y = paste0("Wymiar 2 (", round(udzial_inercji[2], 2), "%)"),
+    color = "Zmienna",
+    size = "Udział kategorii"
+  ) +
+  guides(size = "none") +
+  theme(
+    legend.position = "bottom",
+    legend.title = element_text(size = 9),
+    legend.text = element_text(size = 8),
+    axis.title = element_text(size = 10),
+    axis.text = element_text(size = 8),
+    aspect.ratio = 0.5
+  )
+```
+Na wykresie \hyperref[fig:wykres_svd]{\ref*{fig:wykres_svd}} można zauważyć, że znaczna część kategorii obu zmiennych znajduje się w pobliżu początku układu współrzędnych. Ich skupienie może wskazywać na podobieństwo profili poszczególnych kategorii, a tym samym sugerować występowanie powiązań pomiędzy analizowanymi przedziałami wieku i rozmiaru guza. Szczególnie widoczne jest skupienie kategorii rozmiaru guza w przedziale od $5-9$ do $30-34$ oraz kilku przedziałów wiekowych, których położenie jest do siebie zbliżone.
+
+Odmiennie prezentują się przedziały wiekowe $20-29$ oraz $70-79$, których położenie wyraźnie odbiega od pozostałych kategorii. Podobnie wyróżniają się przedziały rozmiaru guza $0-4$ oraz $35-39$. Może to świadczyć o odmiennym profilu tych kategorii na tle pozostałych. Otrzymana mapa pozwala zatem wskazać grupy kategorii o zbliżonych profilach oraz te, które wyraźnie się od nich różnią. Należy jednak pamiętać, że bliskość punktów reprezentujących różne zmienne nie jest bezpośrednią miarą siły ich zależności, dlatego przedstawione obserwacje mają charakter eksploracyjny.
