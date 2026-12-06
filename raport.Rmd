@@ -50,7 +50,7 @@ theme_set(
 ```
 
 ```{r przygotowanie_danych}
-cancer <- read.table("Dane/breast-cancer.data", sep=",", na.strings="?")
+cancer <- read.table("../Dane/breast-cancer.data", sep=",", na.strings="?")
 colnames(cancer) <- c("class",
                   "age",
                   "menopause",
@@ -591,22 +591,31 @@ for(k in seq_along(n)){
     mse_tilde = as.vector(wyniki$mse_tilde[,,k])
   )
 }
+```
 
+```{r}
 kable(df_est[[1]],
       col.names = c("$\\pi$", "$q$", "$Bias(\\hat{\\pi})$", "$Bias(\\tilde{\\pi})$", "$MSE(\\hat{\\pi})$", "$MSE(\\tilde{\\pi})$"),
       booktabs = TRUE, escape = FALSE, digits = 5,
       caption = "\\label{tab:est67}Porównanie estymatorów dla n = 67")
+```
 
+\newpage
+
+```{r}
 kable(df_est[[2]],
       col.names = c("$\\pi$", "$q$", "$Bias(\\hat{\\pi})$", "$Bias(\\tilde{\\pi})$", "$MSE(\\hat{\\pi})$", "$MSE(\\tilde{\\pi})$"),
       booktabs = TRUE, escape = FALSE, digits = 5,
       caption = "\\label{tab:est250}Porównanie estymatorów dla n = 250")
+```
 
+```{r}
 kable(df_est[[3]],
       col.names = c("$\\pi$", "$q$", "$Bias(\\hat{\\pi})$", "$Bias(\\tilde{\\pi})$", "$MSE(\\hat{\\pi})$", "$MSE(\\tilde{\\pi})$"),
       booktabs = TRUE, escape = FALSE, digits = 5,
       caption = "\\label{tab:est1000}Porównanie estymatorów dla n = 1000")
 ```
+
 Na podstawie wyników przedstawionych w \hyperref[tab:est67]{Tabeli \ref*{tab:est67}.} dla liczebności próby $n=67$ można zauważyć, że obciążenie estymatora $\hat{\pi}$ jest niewielkie i oscyluje wokół zera. W przypadku estymatora $\tilde{\pi}$ wartości obciążenia są większe, szczególnie dla $\pi=0.05$ oraz $\pi=0.5$ przy $q=0.3$. Jednocześnie w wielu przypadkach estymator $\tilde{\pi}$ osiąga mniejszy błąd średniokwadratowy niż estymator $\hat{\pi}$.
 
 Wyniki dla liczebności próby $n=250$, przedstawione w \hyperref[tab:est250]{Tabeli \ref*{tab:est250}.}, wskazują na zmniejszenie błędów średniokwadratowych obu estymatorów. Widoczne jest również zmniejszenie wartości obciążeń, choć w niektórych przypadkach estymator $\tilde{\pi}$ nadal wykazuje większe odchylenia od zera.
@@ -1617,7 +1626,7 @@ dane_wykresu$size <- c(
 )
 ```
 
-```{r wykres_svd, fig.cap="\\label{fig:wykres_svd} Analiza korespondencji zmiennych \\textit{age} oraz \\textit{tumor\\_size}", fig.width=12, fig.height=8,  out.width="100%"}
+```{r wykres_svd_chunk, fig.cap="\\label{fig:wykres_svd} Analiza korespondencji zmiennych \\textit{age} oraz \\textit{tumor\\_size}", fig.width=12, fig.height=8,  out.width="100%"}
 ggplot(dane_wykresu, aes(x = x, y = y)) +
   geom_point(aes(color = zmienna, size = size, shape = zmienna)) +
   ggrepel::geom_text_repel(
@@ -1653,6 +1662,7 @@ ggplot(dane_wykresu, aes(x = x, y = y)) +
     aspect.ratio = 0.5
   )
 ```
-Na wykresie \hyperref[fig:wykres_svd]{\ref*{fig:wykres_svd}} można zauważyć, że znaczna część kategorii obu zmiennych znajduje się w pobliżu początku układu współrzędnych. Ich skupienie może wskazywać na podobieństwo profili poszczególnych kategorii, a tym samym sugerować występowanie powiązań pomiędzy analizowanymi przedziałami wieku i rozmiaru guza. Szczególnie widoczne jest skupienie kategorii rozmiaru guza w przedziale od $5-9$ do $30-34$ oraz kilku przedziałów wiekowych, których położenie jest do siebie zbliżone.
+
+Na \hyperref[fig:wykres_svd]{Wykresie \ref*{fig:wykres_svd}.} można zauważyć, że znaczna część kategorii obu zmiennych znajduje się w pobliżu początku układu współrzędnych. Ich skupienie może wskazywać na podobieństwo profili poszczególnych kategorii, a tym samym sugerować występowanie powiązań pomiędzy analizowanymi przedziałami wieku i rozmiaru guza. Szczególnie widoczne jest skupienie kategorii rozmiaru guza w przedziale od $5-9$ do $30-34$ oraz kilku przedziałów wiekowych, których położenie jest do siebie zbliżone.
 
 Odmiennie prezentują się przedziały wiekowe $20-29$ oraz $70-79$, których położenie wyraźnie odbiega od pozostałych kategorii. Podobnie wyróżniają się przedziały rozmiaru guza $0-4$ oraz $35-39$. Może to świadczyć o odmiennym profilu tych kategorii na tle pozostałych. Otrzymana mapa pozwala zatem wskazać grupy kategorii o zbliżonych profilach oraz te, które wyraźnie się od nich różnią. Należy jednak pamiętać, że bliskość punktów reprezentujących różne zmienne nie jest bezpośrednią miarą siły ich zależności, dlatego przedstawione obserwacje mają charakter eksploracyjny.
