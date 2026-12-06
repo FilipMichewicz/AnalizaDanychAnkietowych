@@ -142,7 +142,7 @@ kable(cancer_table,
 **UWAGA**: W opisie danych zamieszczono dodatkowe poziomy dla pewnych zmiennych, które jednak nie występują w zbiorze. Są to:
 
 - *age*: 10-19, 80-89, 90-99,
-- *tumor-size*: 5-9, 55-59,
+- *tumor-size*: 55-59,
 - *inv-nodes*: 18-20, 21-23, 27-29, 30-32, 33-35, 36-39.
 
 \newpage
