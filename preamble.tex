@@ -1,8 +1,6 @@
-%\usepackage[T1]{fontenc}
-\usepackage{graphicx}
 \usepackage{float}
 \usepackage[colorlinks=true, linkcolor=blue]{hyperref}
-\usepackage{amsmath, amsthm, amssymb}
+\usepackage{amsmath, amssymb}
 \usepackage[T1]{fontenc}
 \usepackage{polski}
 \usepackage{caption}
@@ -17,10 +15,8 @@
 
 \usepackage{etoolbox}
 \pretocmd{\tableofcontents}{\clearpage}{}{}
-\patchcmd{\thebibliography}{\section*{\refname}}{}{}{}
 
 \makeatletter
-\newcommand\numerraportu[1]{\renewcommand\@title{Raport #1}}
 \renewcommand{\maketitle}{
 	\begin{center}
 		\vspace{5pt}

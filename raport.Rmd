@@ -50,7 +50,7 @@ theme_set(
 ```
 
 ```{r przygotowanie_danych}
-cancer <- read.table("../Dane/breast-cancer.data", sep=",", na.strings="?")
+cancer <- read.table("Dane/breast-cancer.data", sep=",", na.strings="?")
 colnames(cancer) <- c("class",
                   "age",
                   "menopause",
@@ -963,7 +963,7 @@ kable(df,
 
 \hyperref[tab:simpson_podzial]{Tabela \ref*{tab:simpson_podzial}.} wskazuje na to, że między trójką wybranych zmiennych nie zachodzi paradoks Simpsona. Po uwzględnieniu informacji o radioterapii prawdopodobieństwa warunkowe nie zmieniły relacji między sobą.
 
-Dodatkowo zbadano niezależność między zmiennymi *class* i *node_caps*, zarówno z dodatkową zmienną *irradiat*, jak i bez. Jako poziom istotności przyjęto $\alpha=0.05$.
+Dodatkowo zbadano niezależność między zmiennymi *class* i *node_caps*, zarówno z dodatkową zmienną *irradiat*, jak i bez. Wykorzystano do tego test chi-kwadrat $\left(\chi^2\right)$ z poziomem istotności $\alpha=0.05$.
 
 ```{r niezaleznosc_warunkowa_chunk}
 rows <- c("Cała próba", "\\textit{irradiat}=no", "\\textit{irradiat}=yes")
@@ -978,7 +978,7 @@ kable(table,
       col.names = c("Warstwa", "\\textit{p}-value", "Hipoteza zerowa"),
       booktabs = TRUE,
       digits = 4,
-      caption = "\\label{tab:niezaleznosc_warunkowa}huh")
+      caption = "\\label{tab:niezaleznosc_warunkowa}Wyniki testów niezależności wystąpienia nawrotu choroby od przekroczenia torebki węzła chłonnego w całej próbie oraz z uwzględnieniem radioterapii")
 ```
 
 \hyperref[tab:niezaleznosc_warunkowa]{Tabela \ref*{tab:niezaleznosc_warunkowa}.} obrazuje występowanie zależności między statusem nawrotu choroby a przekroczeniem torebki węzła chłonnego. Wyjątek stanowi przypadek, w którym pacjentki zostały poddane radioterapii. Może to wynikać z faktu, że leczenie łagodzi ten konkretny symptom, lub z mniejszej liczebności tej grupy w porównaniu z grupą kobiet, które nie zostały poddane radioterapii (wynosi ona `r paste0(nrow(cancer[cancer$irradiat=="yes",]), "/", nrow(cancer), " = ", round(nrow(cancer[cancer$irradiat=="yes",])/nrow(cancer)*100, 2), "% danych")`).
@@ -1594,13 +1594,13 @@ dane_wykresu <- rbind(
   data.frame(
     x = wspolrzedne_wierszy[, 1],
     y = wspolrzedne_wierszy[, 2],
-    zmienna = "Wiek pacjentki",
+    Zmienna = "Wiek pacjentki",
     etykieta = rownames(tabela_kontyngencji)
   ),
   data.frame(
     x = wspolrzedne_kolumn[, 1],
     y = wspolrzedne_kolumn[, 2],
-    zmienna = "Rozmiar guza",
+    Zmienna = "Rozmiar guza",
     etykieta = colnames(tabela_kontyngencji)
   )
 )
@@ -1626,11 +1626,11 @@ dane_wykresu$size <- c(
 )
 ```
 
-```{r wykres_svd_chunk, fig.cap="\\label{fig:wykres_svd} Analiza korespondencji zmiennych \\textit{age} oraz \\textit{tumor\\_size}", fig.width=12, fig.height=8,  out.width="100%"}
+```{r wykres_svd_chunk, fig.cap="\\label{fig:wykres_svd} Analiza korespondencji zmiennych \\textit{age} oraz \\textit{tumor\\_size}", fig.width = 7.5, fig.height = 4.8, out.width = "100%"}
 ggplot(dane_wykresu, aes(x = x, y = y)) +
-  geom_point(aes(color = zmienna, size = size, shape = zmienna)) +
+  geom_point(aes(color = Zmienna, size = size, shape = Zmienna)) +
   ggrepel::geom_text_repel(
-  aes(label = etykieta, color = zmienna),
+  aes(label = etykieta, color = Zmienna),
   size = 3,
   show.legend = FALSE,
   max.overlaps = Inf,
